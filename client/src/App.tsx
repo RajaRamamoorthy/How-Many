@@ -506,7 +506,7 @@ function GenocideGauge() {
                 color: 'var(--text-secondary)',
                 marginBottom: '1rem'
               }}>
-                {virtualCounter} / {totalThreshold.toLocaleString()} lives denied ({((virtualCounter / totalThreshold) * 100).toFixed(2)}%)
+                {Math.floor((virtualCounter / 100) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString()} / {techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609'} lives denied ({virtualCounter.toFixed(0)}%)
               </div>
             </div>
 
@@ -577,7 +577,7 @@ function GenocideGauge() {
                 <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">Gaza Children</span>
+                <span className="stat-label">Gaza Children Deaths</span>
                 <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
               </div>
               <div className="stat-item">
