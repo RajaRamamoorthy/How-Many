@@ -6,7 +6,7 @@ const resources = {
   en: {
     translation: {
       // Header
-      title: "How Many?",
+      title: "HOW MANY MORE?",
       subtitle: "Gaza Casualty Classification System",
       
       // Content Warning Modal
@@ -70,7 +70,7 @@ const resources = {
   ar: {
     translation: {
       // Header
-      title: "كم عددهم؟",
+      title: "كم عدد الآخرين؟",
       subtitle: "نظام تصنيف ضحايا غزة",
       
       // Content Warning Modal
