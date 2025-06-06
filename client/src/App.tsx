@@ -599,26 +599,33 @@ function GenocideGauge() {
               {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
             </button>
 
-            {/* Satirical comment below button */}
-            {showSnackbar && (
-              <div style={{
-                marginTop: '1.5rem',
-                textAlign: 'center',
-                backgroundColor: 'rgba(50, 50, 50, 0.9)',
-                color: 'white',
-                padding: '1rem 1.5rem',
-                borderRadius: '8px',
-                fontSize: '0.875rem',
-                maxWidth: '400px',
-                margin: '1.5rem auto 0',
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-                animation: 'fadeIn 0.3s ease',
-                fontStyle: 'italic',
-                lineHeight: '1.4'
-              }}>
-                {snackbarMessage}
-              </div>
-            )}
+            {/* Satirical comment container with stable height */}
+            <div style={{
+              minHeight: '80px',
+              marginTop: '1.5rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              {showSnackbar && (
+                <div style={{
+                  textAlign: 'center',
+                  backgroundColor: 'rgba(50, 50, 50, 0.9)',
+                  color: 'white',
+                  padding: '1rem 1.5rem',
+                  borderRadius: '8px',
+                  fontSize: '0.875rem',
+                  maxWidth: '400px',
+                  width: '100%',
+                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+                  animation: 'fadeIn 0.3s ease',
+                  fontStyle: 'italic',
+                  lineHeight: '1.4'
+                }}>
+                  {snackbarMessage}
+                </div>
+              )}
+            </div>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               {t('denialConsole.progress', { percent: ((virtualCounter / totalThreshold) * 100).toFixed(2) })}
@@ -679,7 +686,7 @@ function GenocideGauge() {
             </details>
 
             {/* Desktop view */}
-            <div className="hidden lg:block desktop-reality-feed">
+            <div className="hidden lg:block">
               <div className="panel-header">
                 <h2 className="panel-title">{t('realityFeed.title')}</h2>
                 <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>

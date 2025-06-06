@@ -821,4 +821,34 @@ body {
     transition: width 0.3s ease;
     border-radius: 2px;
   }
+  
+  /* Prevent layout shifts */
+  .denial-button {
+    transform: translateZ(0); /* Force hardware acceleration */
+    backface-visibility: hidden;
+  }
+  
+  .reality-feed {
+    contain: layout; /* Prevent layout recalculation */
+  }
+  
+  .feed-ticker {
+    will-change: transform; /* Optimize animations */
+  }
+  
+  /* Smooth accordion transitions */
+  .mobile-accordion[open] .accordion-content {
+    animation: expandAccordion 0.3s ease-out;
+  }
+  
+  @keyframes expandAccordion {
+    from {
+      max-height: 0;
+      opacity: 0;
+    }
+    to {
+      max-height: 800px;
+      opacity: 1;
+    }
+  }
 }
