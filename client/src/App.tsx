@@ -571,23 +571,24 @@ function GenocideGauge() {
               {showSnackbar && (
                 <div className="snackbar" style={{
                   position: window.innerWidth > 768 ? 'absolute' : 'fixed',
-                  left: window.innerWidth > 768 ? '100%' : '1rem',
+                  left: window.innerWidth > 768 ? 'calc(100% + 1rem)' : '1rem',
                   top: window.innerWidth > 768 ? '50%' : 'auto',
                   bottom: window.innerWidth > 768 ? 'auto' : '1rem',
                   right: window.innerWidth <= 768 ? '1rem' : 'auto',
                   transform: window.innerWidth > 768 ? 'translateY(-50%)' : 'none',
-                  marginLeft: window.innerWidth > 768 ? '1rem' : '0',
                   backgroundColor: '#323232',
                   color: 'white',
                   padding: '12px 16px',
                   borderRadius: '4px',
                   fontSize: '0.875rem',
-                  maxWidth: window.innerWidth > 768 ? '300px' : 'none',
+                  maxWidth: window.innerWidth > 768 ? '320px' : 'none',
+                  minWidth: window.innerWidth > 768 ? '280px' : 'auto',
                   boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
                   animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
                   zIndex: 1000,
                   wordWrap: 'break-word',
-                  whiteSpace: 'nowrap'
+                  whiteSpace: window.innerWidth > 768 ? 'normal' : 'nowrap',
+                  lineHeight: '1.4'
                 }}>
                   {snackbarMessage}
                 </div>
