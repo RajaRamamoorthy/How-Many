@@ -506,7 +506,7 @@ function GenocideGauge() {
                 color: 'var(--text-secondary)',
                 marginBottom: '1rem'
               }}>
-                {virtualCounter} / {techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609'} lives denied ({((virtualCounter / totalThreshold) * 100).toFixed(2)}%)
+                {virtualCounter} / {totalThreshold.toLocaleString()} lives denied ({((virtualCounter / totalThreshold) * 100).toFixed(2)}%)
               </div>
             </div>
 
@@ -561,31 +561,7 @@ function GenocideGauge() {
 
 
 
-            {/* Satirical Lines */}
-            <div style={{ 
-              textAlign: 'center', 
-              marginTop: '1.5rem', 
-              padding: '1rem',
-              backgroundColor: 'var(--panel-bg)',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              minHeight: '60px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              {satiricalMessage && (
-                <p style={{ 
-                  fontSize: '0.9rem', 
-                  color: 'var(--text-muted)', 
-                  fontStyle: 'italic',
-                  margin: 0,
-                  lineHeight: '1.4'
-                }}>
-                  "{satiricalMessage}"
-                </p>
-              )}
-            </div>
+
           </div>
 
           {/* Reality Feed */}
