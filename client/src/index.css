@@ -517,6 +517,52 @@ body {
   border: 0;
 }
 
+/* RTL Support for Arabic and Hebrew */
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .main-panels {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .panel-header {
+  text-align: right;
+}
+
+[dir="rtl"] .denial-counter {
+  text-align: right;
+}
+
+[dir="rtl"] .casualty-stats {
+  text-align: right;
+}
+
+[dir="rtl"] .stat-item {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .header {
+  text-align: right;
+}
+
+[dir="rtl"] .instructions {
+  text-align: right !important;
+}
+
+[dir="rtl"] .infrastructure-feed {
+  text-align: right;
+}
+
+[dir="rtl"] .feed-ticker {
+  text-align: right;
+}
+
+[dir="rtl"] .ticker-item {
+  text-align: right;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .main-panels {
