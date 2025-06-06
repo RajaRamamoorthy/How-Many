@@ -182,19 +182,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const response = await result.response;
       const text = response.text();
       
-      // Clean and parse the JSON response
-      const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
-      const quips = JSON.parse(cleanText);
+      // Sanitize and parse the JSON response with validation
+      const cleanText = text.replace(/```json\n?|\n?```/g, '').trim().slice(0, 2000); // Limit response size
       
-      // Content moderation filter - more permissive for satirical content
-      const moderatedQuips = quips.filter((quip: string) => {
-        const lowerQuip = quip.toLowerCase();
-        // Filter only explicitly harmful content while preserving dark comedy
-        const bannedTerms = ['rape', 'torture', 'terrorist', 'bomb', 'slur'];
-        const hasOffensiveContent = bannedTerms.some(term => lowerQuip.includes(term));
-        const isTooLong = quip.length > 90;
-        return !hasOffensiveContent && !isTooLong;
-      });
+      // Validate JSON structure
+      let quips: string[];
+      try {
+        const parsed = JSON.parse(cleanText);
+        if (!Array.isArray(parsed)) {
+          throw new Error('Response is not an array');
+        }
+        quips = parsed.filter(item => typeof item === 'string');
+      } catch (parseError) {
+        console.error('Failed to parse Gemini response:', parseError);
+        throw new Error('Invalid response format');
+      }
+      
+      // Content moderation filter with sanitization
+      const moderatedQuips = quips
+        .map(quip => quip.replace(/[<>&"']/g, '').trim()) // Remove HTML/script chars
+        .filter((quip: string) => {
+          if (!quip || quip.length < 10 || quip.length > 90) return false;
+          
+          const lowerQuip = quip.toLowerCase();
+          // Filter harmful content while preserving satirical context
+          const bannedTerms = ['rape', 'torture', 'terrorist', 'bomb', 'slur', 'script', 'javascript'];
+          return !bannedTerms.some(term => lowerQuip.includes(term));
+        });
       
       // Ensure we have content to return
       if (moderatedQuips.length === 0) {

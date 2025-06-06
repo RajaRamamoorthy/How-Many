@@ -54,14 +54,19 @@ Tech For Palestine maintains comprehensive, verified datasets on the humanitaria
 ### Frontend
 - **React 18** with TypeScript
 - **TanStack Query** for data fetching and caching
-- **Tailwind CSS** for responsive design
-- **Accessibility Features**: Screen reader support, reduced motion options
+- **Tailwind CSS** with responsive design and dark theme support
+- **Google Analytics 4** integration with comprehensive event tracking
+- **Internationalization** support for multiple languages
+- **Progressive Web App** features and accessibility compliance
+- **Gemini AI Integration** for dynamic satirical content generation
 
 ### Backend
-- **Express.js** server with TypeScript
+- **Express.js** server with TypeScript and comprehensive security headers
 - **Live API Integration** with Tech For Palestine endpoints
-- **Error Handling** and fallback mechanisms
-- **CORS Configuration** for cross-origin requests
+- **Input Validation** and sanitization for all user data
+- **Rate Limiting** and IP-based request filtering
+- **Content Security Policy** implementation
+- **Error Handling** with structured logging and fallback mechanisms
 
 ### Data Flow
 1. Backend fetches from Tech For Palestine APIs every 10 minutes
@@ -102,7 +107,10 @@ npm run dev
 The application will be available at `http://localhost:5000`
 
 ### Environment Variables
-No API keys required - Tech For Palestine endpoints are publicly accessible.
+- `VITE_GA_MEASUREMENT_ID` - Google Analytics 4 Measurement ID for user analytics
+- `GEMINI_API_KEY` - Google Gemini API key for AI-generated satirical content
+
+Tech For Palestine endpoints are publicly accessible and require no authentication.
 
 ## Content Warning
 
