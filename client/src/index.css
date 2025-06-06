@@ -467,6 +467,26 @@ body {
   50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
 }
 
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%) translateY(-50%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0) translateY(-50%);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .shake {
   animation: shake 0.3s ease-in-out;
 }

@@ -226,6 +226,8 @@ function GenocideGauge() {
   const [buttonShattered, setButtonShattered] = useState(false);
   const [satiricalMessage, setSatiricalMessage] = useState<string>('');
   const [lastDelta, setLastDelta] = useState<number>(0);
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState<string>('');
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const { data: techForPalestineData, isLoading, error } = useQuery({
@@ -339,18 +341,18 @@ function GenocideGauge() {
     // Get stage effects for progressive mechanics
     const effects = getStageEffects(newCounter, totalThreshold);
 
-    // Add visual effects based on stage
+    // Tactile feedback with button animation
     if (buttonRef.current) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        buttonRef.current.style.opacity = '0.8';
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Haptic-like button shrink effect
+        buttonRef.current.style.transform = 'scale(0.95)';
+        buttonRef.current.style.transition = 'transform 0.03s ease';
         setTimeout(() => {
-          if (buttonRef.current) buttonRef.current.style.opacity = '';
-        }, 300);
-      } else {
-        buttonRef.current.classList.add('shake');
-        setTimeout(() => {
-          buttonRef.current?.classList.remove('shake');
-        }, 300);
+          if (buttonRef.current) {
+            buttonRef.current.style.transform = '';
+            buttonRef.current.style.transition = '';
+          }
+        }, 30);
       }
 
       // Apply stage-specific visual effects
@@ -360,6 +362,13 @@ function GenocideGauge() {
       if (effects.crackEffect) {
         buttonRef.current.classList.add('crack-effect');
       }
+    }
+
+    // Show satirical message in snackbar
+    if (satiricalMessage) {
+      setSnackbarMessage(satiricalMessage);
+      setShowSnackbar(true);
+      setTimeout(() => setShowSnackbar(false), 3000);
     }
 
     // Apply progressive darkening
@@ -470,24 +479,71 @@ function GenocideGauge() {
 
             <div className="denial-counter">
               <div className="counter-label">Lives Ignored</div>
-              <div className="counter-value" style={{ 
-                color: virtualCounter > totalThreshold * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)' 
+              <div className="big-number" style={{ 
+                fontSize: '96px',
+                fontWeight: '900',
+                color: virtualCounter > totalThreshold * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)',
+                fontVariantNumeric: 'tabular-nums',
+                lineHeight: '1',
+                marginBottom: '0.5rem',
+                position: 'relative'
               }}>
                 {virtualCounter.toLocaleString()}
+                {/* Animated underline progress bar */}
+                <div style={{
+                  position: 'absolute',
+                  bottom: '-8px',
+                  left: '0',
+                  height: '3px',
+                  backgroundColor: 'var(--blood-red)',
+                  width: `${(virtualCounter / totalThreshold) * 100}%`,
+                  transition: 'width 0.3s ease',
+                  maxWidth: '100%'
+                }} />
               </div>
-              <div className="counter-unit">people you've dismissed</div>
+              <div className="progress-detail" style={{ 
+                fontSize: '1rem',
+                color: 'var(--text-secondary)',
+                marginBottom: '1rem'
+              }}>
+                {virtualCounter} / {techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609'} lives denied ({((virtualCounter / totalThreshold) * 100).toFixed(2)}%)
+              </div>
             </div>
 
-            <button
-              ref={buttonRef}
-              className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
-              onClick={handleDenialClick}
-              disabled={buttonShattered}
-              aria-live="polite"
-              aria-label={`Denial button. Current count: ${virtualCounter}`}
-            >
-              {buttonShattered ? 'CLASSIFICATION COMPLETE' : getStageButtonText(virtualCounter, totalThreshold)}
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                ref={buttonRef}
+                className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
+                onClick={handleDenialClick}
+                disabled={buttonShattered}
+                aria-live="polite"
+                aria-label={`Denial button. Current count: ${virtualCounter}`}
+              >
+                {buttonShattered ? 'CLASSIFICATION COMPLETE' : getStageButtonText(virtualCounter, totalThreshold)}
+              </button>
+
+              {/* Material Design Snackbar */}
+              {showSnackbar && (
+                <div style={{
+                  position: 'absolute',
+                  left: '100%',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  marginLeft: '1rem',
+                  backgroundColor: '#323232',
+                  color: 'white',
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  fontSize: '0.875rem',
+                  maxWidth: '300px',
+                  boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
+                  animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
+                  zIndex: 1000
+                }}>
+                  {snackbarMessage}
+                </div>
+              )}
+            </div>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               Progress: {((virtualCounter / totalThreshold) * 100).toFixed(2)}%
