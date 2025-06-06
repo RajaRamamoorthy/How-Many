@@ -581,16 +581,7 @@ function GenocideGauge() {
         </footer>
       </div>
 
-      {/* Toast Notifications */}
-      <div className="toast-container">
-        {toasts.map(toast => (
-          <Toast
-            key={toast.id}
-            message={toast.message}
-            onClose={() => removeToast(toast.id)}
-          />
-        ))}
-      </div>
+
 
       {/* Genocide Reveal Overlay */}
       {showReveal && (

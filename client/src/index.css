@@ -265,16 +265,20 @@ body {
   justify-content: center;
   z-index: 2000;
   animation: reveal-flash 0.5s ease;
+  overflow-y: auto;
+  padding: 1rem;
 }
 
 .reveal-content {
   text-align: center;
-  max-width: 800px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
   padding: 2rem;
 }
 
 .reveal-title {
-  font-size: 8rem;
+  font-size: clamp(3rem, 8vw, 8rem);
   font-weight: 900;
   color: white;
   margin-bottom: 2rem;
