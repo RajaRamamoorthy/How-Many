@@ -588,40 +588,37 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <div style={{ position: 'relative' }}>
-              <button
-                ref={buttonRef}
-                className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
-                onClick={handleDenialClick}
-                disabled={buttonShattered}
-                aria-live="polite"
-                aria-label={`Denial button. Current count: ${virtualCounter}`}
-              >
-                {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
-              </button>
+            <button
+              ref={buttonRef}
+              className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
+              onClick={handleDenialClick}
+              disabled={buttonShattered}
+              aria-live="polite"
+              aria-label={`Denial button. Current count: ${virtualCounter}`}
+            >
+              {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
+            </button>
 
-              {/* Material Design Snackbar */}
-              {showSnackbar && (
-                <div style={{
-                  position: 'absolute',
-                  left: '100%',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  marginLeft: '1rem',
-                  backgroundColor: '#323232',
-                  color: 'white',
-                  padding: '12px 16px',
-                  borderRadius: '4px',
-                  fontSize: '0.875rem',
-                  maxWidth: '300px',
-                  boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
-                  animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
-                  zIndex: 1000
-                }}>
-                  {snackbarMessage}
-                </div>
-              )}
-            </div>
+            {/* Satirical comment below button */}
+            {showSnackbar && (
+              <div style={{
+                marginTop: '1.5rem',
+                textAlign: 'center',
+                backgroundColor: 'rgba(50, 50, 50, 0.9)',
+                color: 'white',
+                padding: '1rem 1.5rem',
+                borderRadius: '8px',
+                fontSize: '0.875rem',
+                maxWidth: '400px',
+                margin: '1.5rem auto 0',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+                animation: 'fadeIn 0.3s ease',
+                fontStyle: 'italic',
+                lineHeight: '1.4'
+              }}>
+                {snackbarMessage}
+              </div>
+            )}
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               {t('denialConsole.progress', { percent: ((virtualCounter / totalThreshold) * 100).toFixed(2) })}
@@ -682,7 +679,7 @@ function GenocideGauge() {
             </details>
 
             {/* Desktop view */}
-            <div className="hidden lg:block">
+            <div className="hidden lg:block desktop-reality-feed">
               <div className="panel-header">
                 <h2 className="panel-title">{t('realityFeed.title')}</h2>
                 <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
