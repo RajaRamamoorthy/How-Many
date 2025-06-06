@@ -851,4 +851,23 @@ body {
       opacity: 1;
     }
   }
+  
+  /* Force responsive display to prevent duplication */
+  @media (max-width: 1023px) {
+    .hidden\:lg\:block {
+      display: none !important;
+    }
+    .lg\:hidden {
+      display: block !important;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .lg\:hidden {
+      display: none !important;
+    }
+    .hidden\:lg\:block {
+      display: block !important;
+    }
+  }
 }

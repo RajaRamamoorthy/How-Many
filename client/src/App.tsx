@@ -637,29 +637,27 @@ function GenocideGauge() {
 
           </div>
 
-          {/* Ground Truth Data - Single Unified Panel */}
+          {/* Ground Truth Data */}
           <div className="panel reality-feed">
-            {/* Mobile Version: Collapsible Accordion */}
-            <div className="block lg:hidden">
-              <details className="mobile-accordion">
-                <summary className="panel-header cursor-pointer select-none">
-                  <h2 className="panel-title inline">▼ Ground Truth Data</h2>
-                  <p className="panel-subtitle">Live figures from Gaza Strip & West Bank</p>
-                </summary>
-                <div className="accordion-content">
-                  <StatsPanel data={{
-                    gazaDeaths: techForPalestineData.gaza.killed.total,
-                    gazaChildren: techForPalestineData.gaza.killed.children,
-                    wbDeaths: techForPalestineData.westBank.killed.total,
-                    lastUpdated: techForPalestineData.lastDailyUpdate,
-                    infra: infrastructureTicker,
-                    infraLastUpdated: infrastructureData?.lastUpdated
-                  }} />
-                </div>
-              </details>
-            </div>
+            {/* Mobile: Accordion */}
+            <details className="mobile-accordion block lg:hidden">
+              <summary className="panel-header cursor-pointer select-none">
+                <h2 className="panel-title inline">▼ Ground Truth Data</h2>
+                <p className="panel-subtitle">Live figures from Gaza Strip & West Bank</p>
+              </summary>
+              <div className="accordion-content">
+                <StatsPanel data={{
+                  gazaDeaths: techForPalestineData.gaza.killed.total,
+                  gazaChildren: techForPalestineData.gaza.killed.children,
+                  wbDeaths: techForPalestineData.westBank.killed.total,
+                  lastUpdated: techForPalestineData.lastDailyUpdate,
+                  infra: infrastructureTicker,
+                  infraLastUpdated: infrastructureData?.lastUpdated
+                }} />
+              </div>
+            </details>
 
-            {/* Desktop Version: Always Visible */}
+            {/* Desktop: Static Panel */}
             <div className="hidden lg:block">
               <div className="panel-header">
                 <h2 className="panel-title">Ground Truth Data</h2>
