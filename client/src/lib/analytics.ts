@@ -60,9 +60,19 @@ export const trackEvent = (
   });
 };
 
-// Track denial button clicks
-export const trackDenialClick = (currentCount: number, progress: number) => {
-  trackEvent('denial_click', 'engagement', 'denial_button', currentCount);
+// Main CTA button tracking
+export const trackMainCTA = (currentCount: number, progress: number, buttonText: string, totalCasualties: number) => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  
+  window.gtag('event', 'main_cta_click', {
+    event_category: 'engagement',
+    event_label: 'reclassify_button',
+    value: currentCount,
+    progress_percentage: progress,
+    denial_stage: Math.floor(progress / 10),
+    button_text: buttonText,
+    casualties_dismissed: Math.floor((progress / 100) * totalCasualties)
+  });
   
   // Track milestone events
   if (progress === 10) trackEvent('milestone_10_percent', 'progress', 'denial_progress');
@@ -71,6 +81,11 @@ export const trackDenialClick = (currentCount: number, progress: number) => {
   if (progress === 75) trackEvent('milestone_75_percent', 'progress', 'denial_progress');
   if (progress === 90) trackEvent('milestone_90_percent', 'progress', 'denial_progress');
   if (progress === 100) trackEvent('genocide_classification_complete', 'completion', 'genocide_classification');
+};
+
+// Track denial button clicks (backwards compatibility)
+export const trackDenialClick = (currentCount: number, progress: number) => {
+  trackEvent('denial_click', 'engagement', 'denial_button', currentCount);
 };
 
 // Track language changes
@@ -86,4 +101,28 @@ export const trackContentWarning = (action: 'accept' | 'reject') => {
 // Track revelation interactions
 export const trackRevelation = (action: 'view' | 'close') => {
   trackEvent('genocide_revelation', 'engagement', action);
+};
+
+// Share button tracking in genocide reveal screen
+export const trackShareButton = (shareMethod: 'clipboard' | 'url', casualtyCount: number) => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  
+  window.gtag('event', 'share_genocide_classification', {
+    event_category: 'sharing',
+    event_label: shareMethod,
+    value: casualtyCount,
+    completion_status: 'genocide_revealed',
+    total_casualties: casualtyCount,
+    share_source: 'genocide_reveal_screen'
+  });
+};
+
+// First-time user tooltip interaction
+export const trackTooltipInteraction = (action: 'shown' | 'clicked') => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  
+  window.gtag('event', 'first_time_tooltip', {
+    event_category: 'user_guidance',
+    event_label: action
+  });
 };

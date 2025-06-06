@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import LanguageSelector from './components/LanguageSelector';
-import { initGA, trackDenialClick, trackContentWarning, trackRevelation } from './lib/analytics';
+import { initGA, trackMainCTA, trackDenialClick, trackContentWarning, trackRevelation, trackTooltipInteraction, trackShareButton } from './lib/analytics';
 
 interface TechForPalestineData {
   gaza: {

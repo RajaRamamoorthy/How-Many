@@ -1,10 +1,10 @@
-# How Many? - Tech For Palestine Live Edition
+# HOW MANY MORE? - Gaza Genocide Classification Tool
 
-A satirical Progressive Web App using dark comedy clicker mechanics to educate about Gaza casualties and genocide definition, powered by live data from Tech For Palestine.
+A satirical Progressive Web App that challenges users to "reclassify mass killing as acceptable losses" through dark comedy clicker mechanics, powered by authentic live data from Tech For Palestine.
 
 ## Overview
 
-"How Many?" is an interactive educational tool that uses dark humor and game mechanics to address the ongoing humanitarian crisis in Gaza and the West Bank. The application fetches real-time casualty data and infrastructure damage statistics to provide an unfiltered view of the situation.
+"HOW MANY MORE?" is an educational tool that exposes denial mechanisms surrounding genocide through interactive engagement. Users progress through 100 clicks (1% each) of "reclassifying" Palestinian casualties until the system reveals the legal genocide definition. The application uses real-time Tech For Palestine data to ensure all statistics are authentic and current.
 
 ## Live Data Integration
 
@@ -29,22 +29,25 @@ Tech For Palestine maintains comprehensive, verified datasets on the humanitaria
 
 ### Core Mechanics
 - **Content Warning System**: Ethical disclosure before interaction
-- **Denial Counter**: Satirical clicker interface that progresses toward genocide recognition
-- **Progressive Darkening**: Visual interface changes as the counter increases
-- **Reality Feed**: Live casualty statistics displayed alongside the interactive elements
-- **Genocide Classification**: Educational reveal when threshold is reached
+- **Acceptable Losses Ledger**: Satirical counter requiring exactly 100 clicks (1% progress each)
+- **Progressive Denial Interface**: Button text evolves from "RECLASSIFY ANOTHER" through denial stages
+- **Progressive Darkening**: Visual interface darkens as denial percentage increases
+- **Reality Feed**: Live Gaza and West Bank casualty statistics with children breakdown
+- **Genocide Revelation**: Legal definition and UN Convention citation at 100% completion
+- **AI-Generated Commentary**: Gemini-powered satirical responses that reflect denial mechanisms
 
 ### Live Data Display
 - **Gaza Statistics**: Total deaths, children killed, women killed, injured
-- **West Bank Statistics**: Total deaths and casualties
-- **Infrastructure Ticker**: Rotating display of destroyed civilian infrastructure
-- **Last Updated**: Transparency about data freshness
+- **West Bank Statistics**: Total deaths and casualties  
+- **Last Updated**: Transparency about data freshness with daily updates
+- **Authentic Sources**: All data sourced directly from Tech For Palestine APIs
 
 ### Educational Content
-- UN Convention on Genocide (Article II) citation
-- Legal thresholds and definitions
-- Mental health resources and crisis support
-- Permanent attribution to data sources
+- **UN Convention on Genocide (Article II)**: Full legal definition and citation
+- **Genocide Threshold Education**: Legal framework explaining "in whole or in part"
+- **Share Functionality**: UTM-tracked sharing with genocide classification results
+- **Analytics Integration**: Google Analytics 4 event tracking for user engagement
+- **Internationalization**: Multi-language support (English, Arabic, Spanish, French)
 
 ## Technical Implementation
 
