@@ -467,7 +467,12 @@ function GenocideGauge() {
 
   return (
     <>
-      <div className="genocide-gauge">
+      <div className="genocide-gauge" style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100vh',
+        position: 'relative'
+      }}>
         <header className="header">
           <div style={{ 
             display: 'flex', 
@@ -485,7 +490,12 @@ function GenocideGauge() {
           <h1 className="title">{t('title')}</h1>
         </header>
 
-        <div className="main-panels">
+        <div className="main-panels" style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '2px',
+          flex: 1
+        }}>
           {/* Denial Console */}
           <div className="panel denial-console">
             <div className="panel-header">
@@ -530,7 +540,14 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <div style={{ position: 'relative' }}>
+            <div style={{ 
+              position: 'relative',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              width: '100%',
+              minHeight: '80px'
+            }}>
               <button
                 ref={buttonRef}
                 className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
@@ -538,6 +555,14 @@ function GenocideGauge() {
                 disabled={buttonShattered}
                 aria-live="polite"
                 aria-label={`Denial button. Current count: ${virtualCounter}`}
+                style={{
+                  touchAction: 'manipulation',
+                  userSelect: 'none',
+                  WebkitTapHighlightColor: 'transparent',
+                  minHeight: '44px',
+                  minWidth: '44px',
+                  cursor: 'pointer'
+                }}
               >
                 {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
               </button>
