@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Globe } from 'lucide-react';
+import { trackLanguageChange } from '../lib/analytics';
 
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English' },

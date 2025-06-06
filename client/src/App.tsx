@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects, getInfrastructureFact } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import LanguageSelector from './components/LanguageSelector';
+import { initGA, trackDenialClick, trackContentWarning, trackRevelation } from './lib/analytics';
 
 interface TechForPalestineData {
   gaza: {
@@ -253,6 +254,15 @@ function GenocideGauge() {
   // Calculate threshold for 1% progress per click (100 clicks total)
   const totalThreshold = 100;
 
+  // Initialize Google Analytics
+  useEffect(() => {
+    if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    } else {
+      initGA();
+    }
+  }, []);
+
   // Update satirical message
   useEffect(() => {
     if (!techForPalestineData) return;
@@ -373,6 +383,10 @@ function GenocideGauge() {
       setShowSnackbar(true);
       setTimeout(() => setShowSnackbar(false), 3000);
     }
+
+    // Track denial click analytics
+    const progress = Math.round((newCounter / totalThreshold) * 100);
+    trackDenialClick(newCounter, progress);
 
     // Apply progressive darkening
     document.body.className = document.body.className.replace(/darkening-\d+/g, '');
