@@ -152,8 +152,8 @@ function ContentWarningModal({ onAccept, onReject }: { onAccept: () => void; onR
           National Suicide Prevention Lifeline: 988</p>
         </div>
         <div className="modal-actions">
-          <button className="button" onClick={onReject}>Exit</button>
           <button className="button primary" onClick={onAccept}>I Understand, Continue</button>
+          <button className="button" onClick={onReject}>Exit</button>
         </div>
       </div>
     </div>
