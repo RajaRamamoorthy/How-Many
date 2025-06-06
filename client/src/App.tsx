@@ -587,10 +587,10 @@ function GenocideGauge() {
               {/* Material Design Snackbar */}
               {showSnackbar && (
                 <div className="snackbar" style={{
-                  position: window.innerWidth > 768 ? 'absolute' : 'fixed',
+                  position: window.innerWidth > 768 ? 'absolute' : 'absolute',
                   left: window.innerWidth > 768 ? '50%' : '1rem',
-                  top: window.innerWidth > 768 ? 'calc(100% + 1rem)' : 'auto',
-                  bottom: window.innerWidth > 768 ? 'auto' : '1rem',
+                  top: window.innerWidth > 768 ? 'calc(100% + 1rem)' : 'calc(100% + 1rem)',
+                  bottom: 'auto',
                   right: window.innerWidth <= 768 ? '1rem' : 'auto',
                   transform: window.innerWidth > 768 ? 'translateX(-50%)' : 'none',
                   backgroundColor: '#323232',
