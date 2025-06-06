@@ -247,8 +247,8 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate threshold for 5% progress per click (20 clicks total)
-  const totalThreshold = 20;
+  // Calculate threshold for 1% progress per click (100 clicks total)
+  const totalThreshold = 100;
 
   // Update satirical message
   useEffect(() => {
@@ -330,8 +330,8 @@ function GenocideGauge() {
   const handleDenialClick = async () => {
     if (!techForPalestineData || buttonShattered) return;
 
-    // Cluster-based increments (2-25 deaths per click)
-    const delta = Math.floor(Math.random() * 24) + 2;
+    // Single increment per click (1% progress each)
+    const delta = 1;
     const newCounter = virtualCounter + delta;
     setVirtualCounter(newCounter);
     setLastDelta(delta);
@@ -518,7 +518,7 @@ function GenocideGauge() {
                   color: 'var(--blood-red)',
                   fontWeight: 'bold'
                 }}>
-                  +{lastDelta} lives written off
+                  +{lastDelta}% closer to classification
                 </div>
               )}
             </div>
