@@ -19,6 +19,8 @@ export default function LanguageSelector() {
     i18n.changeLanguage(languageCode);
     // Update document direction for RTL languages
     document.documentElement.dir = ['ar', 'he'].includes(languageCode) ? 'rtl' : 'ltr';
+    // Track language change for analytics
+    trackLanguageChange(languageCode);
   };
 
   const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
