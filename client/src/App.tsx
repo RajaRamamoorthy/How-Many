@@ -570,7 +570,7 @@ function GenocideGauge() {
               {/* Material Design Snackbar */}
               {showSnackbar && (
                 <div className="snackbar" style={{
-                  position: 'fixed',
+                  position: window.innerWidth > 768 ? 'absolute' : 'fixed',
                   left: window.innerWidth > 768 ? '100%' : '1rem',
                   top: window.innerWidth > 768 ? '50%' : 'auto',
                   bottom: window.innerWidth > 768 ? 'auto' : '1rem',
@@ -586,7 +586,8 @@ function GenocideGauge() {
                   boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
                   animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
                   zIndex: 1000,
-                  wordWrap: 'break-word'
+                  wordWrap: 'break-word',
+                  whiteSpace: 'nowrap'
                 }}>
                   {snackbarMessage}
                 </div>
