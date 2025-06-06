@@ -167,23 +167,14 @@ let lastInfrastructureFetchTime = 0;
 const INFRASTRUCTURE_CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 export async function getInfrastructureFact(): Promise<string> {
-  // Try to use fresh Gemini-generated infrastructure facts
-  const now = Date.now();
-  if (infrastructureFactsCache.length === 0 && (now - lastInfrastructureFetchTime) > INFRASTRUCTURE_CACHE_DURATION) {
-    try {
-      const freshFacts = await fetchInfrastructureFacts();
-      if (freshFacts.length > 0) {
-        infrastructureFactsCache = freshFacts;
-        lastInfrastructureFetchTime = now;
-      }
-    } catch (error) {
-      console.warn('Infrastructure feed API failed, using static content');
+  // Always fetch fresh content from API (which has its own caching)
+  try {
+    const freshFacts = await fetchInfrastructureFacts();
+    if (freshFacts.length > 0) {
+      return freshFacts[0]; // API returns single fact from cache
     }
-  }
-  
-  // Use Gemini content if available, otherwise fallback to static
-  if (infrastructureFactsCache.length > 0) {
-    return infrastructureFactsCache[Math.floor(Math.random() * infrastructureFactsCache.length)];
+  } catch (error) {
+    console.warn('Infrastructure feed API failed, using static content');
   }
   
   // Fallback to static infrastructure facts
