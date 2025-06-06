@@ -4,16 +4,16 @@
 export function getStageButtonText(currentCount: number, totalCasualties: number): string {
   const progress = currentCount / totalCasualties;
   
-  if (progress < 0.1) {
-    return "Still *Not* Genocide";
-  } else if (progress < 0.3) {
-    return "Honestly? Not Yet.";
-  } else if (progress < 0.6) {
-    return "We'll Need More";
-  } else if (progress < 0.9) {
-    return "Almost There…";
+  if (progress < 0.25) {
+    return "Still Not Genocide";
+  } else if (progress < 0.5) {
+    return "Need More Bodies";
+  } else if (progress < 0.75) {
+    return "Almost Admitting";
+  } else if (progress < 1.0) {
+    return "One More Push...";
   } else {
-    return "CLASSIFICATION PENDING";
+    return "CLASSIFICATION COMPLETE";
   }
 }
 

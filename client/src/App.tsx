@@ -225,6 +225,9 @@ function GenocideGauge() {
   const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
   const [buttonShattered, setButtonShattered] = useState(false);
   const [satiricalMessage, setSatiricalMessage] = useState<string>('');
+  const [lastDelta, setLastDelta] = useState<number>(0);
+  const [contextCard, setContextCard] = useState<string>('');
+  const [showContextCard, setShowContextCard] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const { data: techForPalestineData, isLoading, error } = useQuery({
@@ -327,8 +330,31 @@ function GenocideGauge() {
   const handleDenialClick = async () => {
     if (!techForPalestineData || buttonShattered) return;
 
-    const newCounter = virtualCounter + 1;
+    // Cluster-based increments (2-25 deaths per click)
+    const delta = Math.floor(Math.random() * 24) + 2;
+    const newCounter = virtualCounter + delta;
     setVirtualCounter(newCounter);
+    setLastDelta(delta);
+
+    // Show context card 30% of the time
+    if (Math.random() < 0.3) {
+      const contextCards = [
+        "A 7-year-old girl in Rafah. Loved drawing cats.",
+        "Ahmed, 34, father of three. Worked at the bakery.",
+        "Fatima, 19, medical student. Dreams of becoming a doctor.",
+        "Omar, 8, wanted to be a football player when he grew up.",
+        "Layla, 45, teacher. Devoted her life to children's education.",
+        "Hassan, 62, grandfather. Known for his kindness to neighbors.",
+        "Nour, 16, poet. Wrote about peace and hope.",
+        "Mahmoud, 28, journalist. Documented the truth.",
+        "Aisha, 12, dancer. Brought joy to her community.",
+        "Yusuf, 41, carpenter. Built homes for families."
+      ];
+      const randomCard = contextCards[Math.floor(Math.random() * contextCards.length)];
+      setContextCard(randomCard);
+      setShowContextCard(true);
+      setTimeout(() => setShowContextCard(false), 4000);
+    }
 
     // Get stage effects for progressive mechanics
     const effects = getStageEffects(newCounter, totalThreshold);
@@ -463,13 +489,13 @@ function GenocideGauge() {
             </div>
 
             <div className="denial-counter">
-              <div className="counter-label">Denial Counter</div>
+              <div className="counter-label">Lives Ignored</div>
               <div className="counter-value" style={{ 
                 color: virtualCounter > totalThreshold * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)' 
               }}>
                 {virtualCounter.toLocaleString()}
               </div>
-              <div className="counter-unit">incidents processed</div>
+              <div className="counter-unit">people you've dismissed</div>
             </div>
 
             <button
@@ -485,7 +511,35 @@ function GenocideGauge() {
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               Progress: {((virtualCounter / totalThreshold) * 100).toFixed(2)}%
+              {lastDelta > 0 && (
+                <div style={{ 
+                  marginTop: '0.5rem', 
+                  fontSize: '0.8rem', 
+                  color: 'var(--blood-red)',
+                  fontWeight: 'bold'
+                }}>
+                  +{lastDelta} lives written off
+                </div>
+              )}
             </div>
+
+            {/* Context Card */}
+            {showContextCard && (
+              <div style={{ 
+                textAlign: 'center', 
+                marginTop: '1rem', 
+                padding: '1rem',
+                backgroundColor: 'var(--blood-red-dark)',
+                border: '1px solid var(--blood-red)',
+                borderRadius: '8px',
+                color: 'white',
+                fontSize: '0.9rem',
+                fontWeight: '500',
+                animation: 'fade-in 0.5s ease'
+              }}>
+                {contextCard}
+              </div>
+            )}
 
             {/* Satirical Lines */}
             <div style={{ 
@@ -544,7 +598,7 @@ function GenocideGauge() {
 
             <div className="infrastructure-feed">
               <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                Infrastructure Impact
+                What's Been Flattened
               </h3>
               <div className="feed-ticker">
                 {infrastructureTicker.map((fact, index) => (
