@@ -19,13 +19,13 @@ const resources = {
       
       // Denial Console
       denialConsole: {
-        title: "Official Denial Console",
-        subtitle: "Classification pending review",
-        counter: "CIVILIAN DEATHS DISMISSED",
+        title: "ACCEPTABLE LOSSES LEDGER",
+        subtitle: "Genocide threshold disputed",
+        counter: "LIVES RECLASSIFIED",
         progress: "Progress: {{percent}}%",
-        livesFormat: "{{dismissed}} / {{total}} lives denied ({{percent}}%)",
+        livesFormat: "{{dismissed}} / {{total}} marked \"acceptable\" ({{percent}}%)",
         buttons: {
-          stillNot: "Still Not Genocide",
+          stillNot: "RECLASSIFY ANOTHER",
           keepDismissing: "Keep Dismissing", 
           almostAcceptable: "Almost Acceptable",
           oneMassGrave: "One More Mass Grave?",
@@ -83,13 +83,13 @@ const resources = {
       
       // Denial Console
       denialConsole: {
-        title: "وحدة التحكم الرسمية للإنكار",
-        subtitle: "التصنيف قيد المراجعة",
-        counter: "وفيات المدنيين المُرفوضة",
+        title: "سجل الخسائر المقبولة",
+        subtitle: "عتبة الإبادة الجماعية متنازع عليها",
+        counter: "أرواح معاد تصنيفها",
         progress: "التقدم: {{percent}}%",
-        livesFormat: "{{dismissed}} / {{total}} حياة مُنكرة ({{percent}}%)",
+        livesFormat: "{{dismissed}} / {{total}} مصنفة \"مقبولة\" ({{percent}}%)",
         buttons: {
-          stillNot: "ما زالت ليست إبادة جماعية",
+          stillNot: "إعادة تصنيف آخر",
           keepDismissing: "استمر في الرفض",
           almostAcceptable: "مقبول تقريباً",
           oneMassGrave: "مقبرة جماعية أخرى؟",
