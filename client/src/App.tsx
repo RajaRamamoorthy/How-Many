@@ -1,14 +1,36 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
-import { getSatiricalMessage, getRandomRealityFact } from './lib/satirical-messages';
+import { getSatiricalMessage, getInfrastructureFact, getRandomRealityFact } from './lib/satirical-messages';
 
-interface CasualtyData {
-  id: number;
-  totalCasualties: number;
-  childCasualties: number;
+interface TechForPalestineData {
+  gaza: {
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
+  };
+  westBank: {
+    killed: {
+      total: number;
+    };
+  };
+  lastDailyUpdate: string;
   source: string;
+  timestamp: string;
+}
+
+interface InfrastructureData {
+  schools: number;
+  hospitals: number;
+  mosques: number;
+  churches: number;
+  homes: number;
   lastUpdated: string;
-  isActive: boolean;
+  source: string;
 }
 
 // Create query client
@@ -16,22 +38,36 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 3,
-      staleTime: 12 * 60 * 60 * 1000, // 12 hours
+      staleTime: 10 * 60 * 1000, // 10 minutes
+      refetchInterval: 10 * 60 * 1000, // 10 minutes
     },
   },
 });
 
-// Fetch function for casualty data
-async function fetchCasualtyData(): Promise<CasualtyData> {
-  const response = await fetch('/api/casualty-data');
+// Fetch functions for Tech For Palestine data
+async function fetchTechForPalestineData(): Promise<TechForPalestineData> {
+  const response = await fetch('/api/now.json');
   if (!response.ok) {
-    throw new Error('Failed to fetch casualty data');
+    throw new Error('Failed to fetch Tech For Palestine data');
+  }
+  return response.json();
+}
+
+async function fetchInfrastructureData(): Promise<InfrastructureData> {
+  const response = await fetch('/api/infrastructure');
+  if (!response.ok) {
+    throw new Error('Failed to fetch infrastructure data');
   }
   return response.json();
 }
 
 // Log reveal event
-async function logRevealEvent(data: { sessionId: string; virtualCount: number; realCount: number }) {
+async function logRevealEvent(data: { 
+  sessionId: string; 
+  virtualCount: number; 
+  gazaRealCount: number;
+  westBankRealCount: number;
+}) {
   const response = await fetch('/api/reveal-event', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -72,7 +108,13 @@ function ContentWarningModal({ onAccept, onReject }: { onAccept: () => void; onR
   );
 }
 
-function GenocideReveal({ casualtyData, onClose }: { casualtyData: CasualtyData; onClose: () => void }) {
+function GenocideReveal({ 
+  techForPalestineData, 
+  onClose 
+}: { 
+  techForPalestineData: TechForPalestineData; 
+  onClose: () => void;
+}) {
   return (
     <div className="genocide-reveal">
       <div className="reveal-content">
@@ -91,12 +133,14 @@ function GenocideReveal({ casualtyData, onClose }: { casualtyData: CasualtyData;
         </div>
         
         <p className="reveal-text">
-          <strong>{casualtyData.totalCasualties.toLocaleString()} Palestinians killed</strong> • 
-          <strong> {casualtyData.childCasualties.toLocaleString()} children</strong>
+          <strong>Gaza: {techForPalestineData.gaza.killed.total.toLocaleString()} killed</strong> • 
+          <strong> {techForPalestineData.gaza.killed.children.toLocaleString()} children</strong>
+          <br />
+          <strong>West Bank: {techForPalestineData.westBank.killed.total.toLocaleString()} killed</strong>
         </p>
         
         <p className="reveal-text" style={{ fontSize: '1rem', marginTop: '2rem' }}>
-          The scale and intensity of killing in Gaza is unprecedented.
+          The scale and intensity of killing in Gaza and West Bank is unprecedented.
           <br />
           International law does not require complete extermination.
         </p>
@@ -132,13 +176,19 @@ function GenocideGauge() {
   });
   const [sessionId] = useState(() => crypto.randomUUID());
   const [toasts, setToasts] = useState<Array<{ id: string; message: string }>>([]);
-  const [realityTicker, setRealityTicker] = useState<string[]>([]);
+  const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
   const [buttonShattered, setButtonShattered] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const { data: casualtyData, isLoading, error } = useQuery({
-    queryKey: ['casualty-data'],
-    queryFn: fetchCasualtyData,
+  const { data: techForPalestineData, isLoading, error } = useQuery({
+    queryKey: ['tech-for-palestine-data'],
+    queryFn: fetchTechForPalestineData,
+    enabled: !showWarning,
+  });
+
+  const { data: infrastructureData } = useQuery({
+    queryKey: ['infrastructure-data'],
+    queryFn: fetchInfrastructureData,
     enabled: !showWarning,
   });
 
@@ -147,11 +197,18 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
+  // Calculate maximum threshold (Gaza + West Bank deaths)
+  const totalThreshold = techForPalestineData ? 
+    Math.max(
+      techForPalestineData.gaza.killed.total,
+      techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total
+    ) : 0;
+
   // Progressive darkening effect
   useEffect(() => {
-    if (!casualtyData) return;
+    if (!techForPalestineData) return;
     
-    const progression = virtualCounter / casualtyData.totalCasualties;
+    const progression = virtualCounter / totalThreshold;
     const darkeningLevel = Math.floor(progression * 9);
     
     // Remove all darkening classes from body
@@ -162,30 +219,30 @@ function GenocideGauge() {
     if (darkeningLevel > 0) {
       document.body.classList.add(`darkening-${darkeningLevel}`);
     }
-  }, [virtualCounter, casualtyData]);
+  }, [virtualCounter, totalThreshold]);
 
   // Save counter to sessionStorage
   useEffect(() => {
     sessionStorage.setItem('genocide-gauge-counter', virtualCounter.toString());
   }, [virtualCounter]);
 
-  // Add reality ticker facts periodically
+  // Add infrastructure ticker facts periodically
   useEffect(() => {
-    if (!casualtyData) return;
+    if (!infrastructureData) return;
     
     const interval = setInterval(() => {
-      const newFact = getRandomRealityFact();
-      setRealityTicker(prev => {
+      const newFact = getInfrastructureFact(infrastructureData);
+      setInfrastructureTicker(prev => {
         const updated = [newFact, ...prev].slice(0, 8); // Keep only last 8
         return updated;
       });
-    }, 8000);
+    }, 5000); // Every 5 seconds as per spec
 
     // Add initial fact
-    setRealityTicker([getRandomRealityFact()]);
+    setInfrastructureTicker([getInfrastructureFact(infrastructureData)]);
 
     return () => clearInterval(interval);
-  }, [casualtyData]);
+  }, [infrastructureData]);
 
   const addToast = (message: string) => {
     const id = Math.random().toString(36).substr(2, 9);
@@ -197,7 +254,7 @@ function GenocideGauge() {
   };
 
   const handleDenialClick = () => {
-    if (!casualtyData || buttonShattered) return;
+    if (!techForPalestineData || buttonShattered) return;
 
     const newCounter = virtualCounter + 1;
     setVirtualCounter(newCounter);
@@ -218,14 +275,15 @@ function GenocideGauge() {
     }
 
     // Check if we've reached the threshold
-    if (newCounter >= casualtyData.totalCasualties) {
+    if (newCounter >= totalThreshold) {
       setButtonShattered(true);
       
       // Log the reveal event
       revealMutation.mutate({
         sessionId,
         virtualCount: newCounter,
-        realCount: casualtyData.totalCasualties,
+        gazaRealCount: techForPalestineData.gaza.killed.total,
+        westBankRealCount: techForPalestineData.westBank.killed.total,
       });
 
       // Show genocide reveal after brief delay
@@ -234,7 +292,7 @@ function GenocideGauge() {
       }, 1000);
     } else {
       // Show satirical message
-      const message = getSatiricalMessage(newCounter, casualtyData.totalCasualties);
+      const message = getSatiricalMessage(newCounter, totalThreshold);
       addToast(message);
     }
   };
@@ -267,20 +325,22 @@ function GenocideGauge() {
     return (
       <div className="genocide-gauge" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>Loading current data...</div>
+          <div style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>
+            Loading live data from Tech For Palestine...
+          </div>
           <div style={{ color: 'var(--blood-red)' }}>●</div>
         </div>
       </div>
     );
   }
 
-  if (error || !casualtyData) {
+  if (error || !techForPalestineData) {
     return (
       <div className="genocide-gauge" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div style={{ textAlign: 'center', maxWidth: '400px' }}>
           <h2 style={{ color: 'var(--blood-red)', marginBottom: '1rem' }}>Data Unavailable</h2>
           <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
-            Truth unavailable while connection dead—some parallels there.
+            Live data from Tech For Palestine temporarily unavailable.
           </p>
           <button className="button primary" onClick={() => window.location.reload()}>
             Retry Connection
@@ -294,8 +354,8 @@ function GenocideGauge() {
     <>
       <div className="genocide-gauge">
         <header className="header">
-          <h1 className="title">GENOCIDE GAUGE</h1>
-          <p className="subtitle">Interactive Threshold Assessment System</p>
+          <h1 className="title">HOW MANY?</h1>
+          <p className="subtitle">Tech For Palestine Live Edition</p>
         </header>
 
         <div className="main-panels">
@@ -309,7 +369,7 @@ function GenocideGauge() {
             <div className="denial-counter">
               <div className="counter-label">Denial Counter</div>
               <div className="counter-value" style={{ 
-                color: virtualCounter > casualtyData.totalCasualties * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)' 
+                color: virtualCounter > totalThreshold * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)' 
               }}>
                 {virtualCounter.toLocaleString()}
               </div>
@@ -328,7 +388,7 @@ function GenocideGauge() {
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Progress: {((virtualCounter / casualtyData.totalCasualties) * 100).toFixed(1)}%
+              Progress: {((virtualCounter / totalThreshold) * 100).toFixed(1)}%
             </div>
           </div>
 
@@ -336,35 +396,35 @@ function GenocideGauge() {
           <div className="panel reality-feed">
             <div className="panel-header">
               <h2 className="panel-title">Reality Feed</h2>
-              <p className="panel-subtitle">Live data from Gaza Strip</p>
+              <p className="panel-subtitle">Live data from Gaza Strip & West Bank</p>
             </div>
 
             <div className="casualty-stats">
               <div className="stat-item">
-                <span className="stat-label">Total Casualties</span>
-                <span className="stat-value">{casualtyData.totalCasualties.toLocaleString()}</span>
+                <span className="stat-label">Gaza Deaths</span>
+                <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">Children Killed</span>
-                <span className="stat-value children">{casualtyData.childCasualties.toLocaleString()}</span>
+                <span className="stat-label">Gaza Children</span>
+                <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">Data Source</span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>UN OCHA</span>
+                <span className="stat-label">West Bank Deaths</span>
+                <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
               </div>
               <div className="stat-item">
                 <span className="stat-label">Last Updated</span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  {new Date(casualtyData.lastUpdated).toLocaleDateString()}
+                  {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
                 </span>
               </div>
             </div>
 
             <div className="reality-ticker">
               <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                Infrastructure Impact
+                Infrastructure Destroyed
               </h3>
-              {realityTicker.map((fact, index) => (
+              {infrastructureTicker.map((fact, index) => (
                 <div key={index} className="ticker-item">
                   {fact}
                 </div>
@@ -372,6 +432,25 @@ function GenocideGauge() {
             </div>
           </div>
         </div>
+
+        {/* Footer with Tech For Palestine attribution */}
+        <footer style={{ 
+          background: 'var(--bg-secondary)', 
+          borderTop: '1px solid var(--border)', 
+          padding: '1rem 2rem',
+          textAlign: 'center',
+          fontSize: '0.875rem',
+          color: 'var(--text-muted)'
+        }}>
+          Live data ©️ Tech For Palestine – <a 
+            href="https://data.techforpalestine.org/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            style={{ color: 'var(--blood-red)', textDecoration: 'none' }}
+          >
+            https://data.techforpalestine.org/
+          </a>
+        </footer>
       </div>
 
       {/* Toast Notifications */}
@@ -387,7 +466,10 @@ function GenocideGauge() {
 
       {/* Genocide Reveal Overlay */}
       {showReveal && (
-        <GenocideReveal casualtyData={casualtyData} onClose={handleCloseReveal} />
+        <GenocideReveal 
+          techForPalestineData={techForPalestineData} 
+          onClose={handleCloseReveal} 
+        />
       )}
 
       {/* Screen Reader Live Region */}

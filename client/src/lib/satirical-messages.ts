@@ -97,3 +97,19 @@ export function getSatiricalMessage(currentCount: number, totalCasualties: numbe
 export function getRandomRealityFact(): string {
   return realityFacts[Math.floor(Math.random() * realityFacts.length)];
 }
+
+export function getInfrastructureFact(infrastructureData?: any): string {
+  if (!infrastructureData) {
+    return getRandomRealityFact();
+  }
+  
+  const facts = [
+    `${infrastructureData.schools.toLocaleString()} schools destroyed`,
+    `${infrastructureData.hospitals.toLocaleString()} hospitals damaged or destroyed`,
+    `${infrastructureData.mosques.toLocaleString()} mosques targeted`,
+    `${infrastructureData.churches.toLocaleString()} churches damaged`,
+    `${infrastructureData.homes.toLocaleString()} homes reduced to rubble`,
+  ];
+  
+  return facts[Math.floor(Math.random() * facts.length)];
+}

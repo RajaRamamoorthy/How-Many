@@ -1,0 +1,48 @@
+===== START PROMPT =====
+Project name: “How Many?” – Tech For Palestine Live Edition
+
+OBJECTIVE  
+Rebuild the existing satire clicker so that all casualty, children-killed, and infrastructure figures come from the Tech For Palestine public datasets.
+
+DATA ENDPOINTS  
+1. Global summary (latest totals & lastDailyUpdate)  
+   https://data.techforpalestine.org/api/v3/summary.min.json  
+2. Gaza daily casualties  
+   https://data.techforpalestine.org/api/v2/casualties_daily.min.json  
+3. West Bank daily casualties  
+   https://data.techforpalestine.org/api/v2/west_bank_daily.min.json  
+4. Infrastructure damaged  
+   https://data.techforpalestine.org/api/v3/infrastructure-damaged.min.json  
+
+APP REQUIREMENTS  
+• On load, fetch summary.min.json; extract  
+    killed.total, killed.children, injured.total, lastDailyUpdate.  
+• Display three live number cards:  
+    – Gaza Deaths (killed.total)  
+    – Gaza Children (killed.children)  
+    – West Bank Deaths (sum of `killed` in west_bank_daily where date == lastDailyUpdate)  
+• Always show “Last updated: {lastDailyUpdate}”.  
+• User’s Denial Counter starts at 0, increments on each click of the blue “Still Not Genocide” button.  
+• When Denial Counter ≥ max(killed.total, westBankTotal), disable the button and fire `revealGenocide()` which:  
+    – Flash-red overlay “IT **IS** GENOCIDE”  
+    – Slide in UN Genocide Convention Article II  
+    – Rotate an auto-scrolling list of infrastructure damage stats (pull from infrastructure-damaged for the same date).  
+• Every 5 s cycle a sarcastic toast from `toastMessages[]` (40 strings).  
+• Footer must read:  
+    “Live data ©️ Tech For Palestine – https://data.techforpalestine.org/” with link.  
+• All styling per previous monochrome/blood-red spec; ensure prefers-reduced-motion.  
+• Front-end bundle ≤ 150 kB; use ES modules + vite.  
+• Edge worker caches Tech For Palestine JSON for 1 h (Cache-Control: s-maxage=3600, stale-while-revalidate=1800).  
+• No 3rd-party analytics; track only anonymous reveal event count server-side.  
+• Security: CSP “default-src ‘self’; base-uri ‘none’; form-action ‘none’; frame-ancestors ‘none’”.  
+• Accessibility: ARIA live regions for counter & reveal; colour contrast ≥ 4.5:1.
+
+FILES TO GENERATE  
+1. /public/index.html  
+2. /src/style.css (dark theme)  
+3. /src/main.js (fetch logic, clicker, reveal)  
+4. /functions/now.js (edge worker proxy to summary + datasets)  
+5. /README.md (deploy & env notes)
+
+DELIVERABLE: fully working PWA ready to deploy on Replit edge with a single “Run” click.
+===== END PROMPT =====

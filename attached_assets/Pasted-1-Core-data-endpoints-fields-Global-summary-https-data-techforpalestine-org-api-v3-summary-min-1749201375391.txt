@@ -1,0 +1,54 @@
+1 Core data endpoints & fields
+Global summary – https://data.techforpalestine.org/api/v3/summary.min.json (≤5 kB)
+Fields:
+killed.total, killed.children, killed.women, injured.total, lastDailyUpdate (ISO date) 
+data.techforpalestine.org
+data.techforpalestine.org
+
+Gaza daily casualties – …/api/v2/casualties_daily.min.json for trend charts & counter animation. 
+data.techforpalestine.org
+
+West Bank daily casualties – …/api/v2/west_bank_daily.min.json provides a second timeline. 
+data.techforpalestine.org
+
+Infrastructure damaged – …/api/v3/infrastructure-damaged.min.json for post-reveal fact-panel. 
+data.techforpalestine.org
+
+(Optional deep dives)
+
+“Killed in Gaza” per-victim registry (killed-in-gaza.min.json) for roll-on-hover tributes. 
+data.techforpalestine.org
+
+“Press killed in Gaza” dataset for targeted toast messages. 
+data.techforpalestine.org
+
+All endpoints are static JSON hosted on a CDN, no auth needed, updated daily via CI. 
+data.techforpalestine.org
+
+2 UI / UX adjustments
+Section	Change	Rationale
+Reality Feed	Replace old OCHA cards with Gaza Killed, Gaza Children Killed, West Bank Killed & “Last updated: 2025-06-05” pulled from lastDailyUpdate.	Shows breadth of violence & real-time currency.
+Denial Counter	Still user-driven, but when the virtual total ≥ killed.total (Gaza) or ≥ westBankKilledTotal trigger the GENOCIDE reveal—the larger of the two.	Expands moral scope.
+Fact ticker	Inject bullets from infrastructure-damaged feed (schools, hospitals, homes) that rotate every 5 s.	Adds material context.
+Credit footer	“Live data courtesy of the Tech For Palestine collective – https://data.techforpalestine.org/” (always visible).	Attribution & transparency.
+
+3 Data-flow & caching spec
+txt
+Copy
+Edit
+• Cloudflare Worker (or Replit Edge Function)
+    – On cold start → GET summary.min.json
+    – Cache-Control: s-maxage=3600
+    – Expose /api/now.json to front-end with only the needed fields
+• Front-end fetches /api/now.json at load; show spinner until resolved.
+• Stale-while-revalidate pattern: background refetch every 10 min.
+• If fetch fails, fall back to last cached JSON in localStorage.
+4 Security / performance checklist (unchanged but emphasised)
+No secrets in client code (Tech For Palestine API is public).
+
+CSP strict-dynamic; COOP/COEP; SRI hashes.
+
+Bundle < 150 kB; first paint < 1 s on 3G; WCAG 2.2 AA.
+
+Automated OWASP dependency check in CI pipeline.
+

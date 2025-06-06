@@ -5,23 +5,110 @@ import { insertRevealEventSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Get current casualty data
-  app.get("/api/casualty-data", async (req, res) => {
+  // Get live Tech For Palestine data with caching
+  app.get("/api/now.json", async (req, res) => {
     try {
-      const data = await storage.getCasualtyData();
-      if (!data) {
-        return res.status(404).json({ 
-          message: "No casualty data available",
-          error: "DATA_NOT_FOUND" 
+      // Set cache headers for 1 hour with stale-while-revalidate
+      res.set({
+        'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800',
+        'Content-Type': 'application/json',
+      });
+
+      const data = await storage.fetchLatestTechForPalestineData();
+      res.json({
+        gaza: {
+          killed: {
+            total: data.gazaKilledTotal,
+            children: data.gazaKilledChildren,
+            women: data.gazaKilledWomen,
+          },
+          injured: {
+            total: data.gazaInjuredTotal,
+          },
+        },
+        westBank: {
+          killed: {
+            total: data.westBankKilledTotal,
+          },
+        },
+        lastDailyUpdate: data.lastDailyUpdate,
+        source: "Tech For Palestine",
+        timestamp: data.timestamp,
+      });
+    } catch (error) {
+      console.error("Error fetching Tech For Palestine data:", error);
+      
+      // Try to return cached data
+      const cachedData = await storage.getTechForPalestineData();
+      if (cachedData) {
+        res.status(202).json({
+          gaza: {
+            killed: {
+              total: cachedData.gazaKilledTotal,
+              children: cachedData.gazaKilledChildren,
+              women: cachedData.gazaKilledWomen,
+            },
+            injured: {
+              total: cachedData.gazaInjuredTotal,
+            },
+          },
+          westBank: {
+            killed: {
+              total: cachedData.westBankKilledTotal,
+            },
+          },
+          lastDailyUpdate: cachedData.lastDailyUpdate,
+          source: "Tech For Palestine (cached)",
+          timestamp: cachedData.timestamp,
+        });
+      } else {
+        res.status(503).json({ 
+          message: "Tech For Palestine data temporarily unavailable",
+          error: "SERVICE_UNAVAILABLE" 
         });
       }
-      res.json(data);
-    } catch (error) {
-      console.error("Error fetching casualty data:", error);
-      res.status(500).json({ 
-        message: "Failed to fetch casualty data",
-        error: "INTERNAL_SERVER_ERROR" 
+    }
+  });
+
+  // Get infrastructure damage data
+  app.get("/api/infrastructure", async (req, res) => {
+    try {
+      res.set({
+        'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800',
+        'Content-Type': 'application/json',
       });
+
+      const data = await storage.fetchLatestInfrastructureData();
+      res.json({
+        schools: data.schools,
+        hospitals: data.hospitals,
+        mosques: data.mosques,
+        churches: data.churches,
+        homes: data.homes,
+        lastUpdated: data.lastUpdated,
+        source: "Tech For Palestine",
+      });
+    } catch (error) {
+      console.error("Error fetching infrastructure data:", error);
+      
+      // Try to return cached data
+      const cachedData = await storage.getInfrastructureDamage();
+      if (cachedData) {
+        res.status(202).json({
+          schools: cachedData.schools,
+          hospitals: cachedData.hospitals,
+          mosques: cachedData.mosques,
+          churches: cachedData.churches,
+          homes: cachedData.homes,
+          lastUpdated: cachedData.lastUpdated,
+          source: "Tech For Palestine (cached)",
+        });
+      } else {
+        res.status(503).json({ 
+          message: "Infrastructure data temporarily unavailable",
+          error: "SERVICE_UNAVAILABLE" 
+        });
+      }
     }
   });
 
@@ -52,7 +139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const totalReveals = await storage.getRevealEventCount();
       res.json({ 
         totalReveals,
-        message: "Anonymized reveal statistics" 
+        message: "Anonymized reveal statistics",
+        service: "how-many-tech-for-palestine" 
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
@@ -68,7 +156,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ 
       status: "healthy",
       timestamp: new Date().toISOString(),
-      service: "genocide-gauge" 
+      service: "how-many-tech-for-palestine",
+      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats"]
     });
   });
 
