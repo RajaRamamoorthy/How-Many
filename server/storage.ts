@@ -137,12 +137,30 @@ export class MemStorage implements IStorage {
 
   async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
     try {
-      // Fetch summary data from Tech For Palestine
-      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.min.json');
+      // Fetch summary data from Tech For Palestine with timeout
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+      
+      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.min.json', {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; HowManyApp/1.0)',
+          'Accept': 'application/json',
+        }
+      });
+      
+      clearTimeout(timeoutId);
+      
       if (!summaryResponse.ok) {
-        throw new Error(`Summary API error: ${summaryResponse.status}`);
+        throw new Error(`API returned ${summaryResponse.status}: ${summaryResponse.statusText}`);
       }
+      
       const summary: TechForPalestineSummary = await summaryResponse.json();
+
+      // Validate required data structure
+      if (!summary.gaza?.killed?.total || !summary.west_bank?.killed?.total) {
+        throw new Error('Invalid API response structure');
+      }
 
       const data: InsertTechForPalestineData = {
         gazaKilledTotal: summary.gaza.killed.total,
@@ -153,11 +171,18 @@ export class MemStorage implements IStorage {
         lastDailyUpdate: summary.gaza.last_update,
       };
 
+      console.log('Successfully fetched Tech For Palestine data:', {
+        gaza: data.gazaKilledTotal,
+        westBank: data.westBankKilledTotal,
+        lastUpdate: data.lastDailyUpdate
+      });
+
       return this.updateTechForPalestineData(data);
     } catch (error) {
       console.error('Failed to fetch Tech For Palestine data:', error);
-      // Return cached data if available
+      // Return cached data if available, otherwise throw
       if (this.techForPalestineDataStore) {
+        console.log('Using cached Tech For Palestine data');
         return this.techForPalestineDataStore;
       }
       throw error;
