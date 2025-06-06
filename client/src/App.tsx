@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects, getInfrastructureFact } from './lib/enhanced-satirical-messages';
+import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import LanguageSelector from './components/LanguageSelector';
 import { initGA, trackDenialClick, trackContentWarning, trackRevelation } from './lib/analytics';
@@ -27,15 +27,7 @@ interface TechForPalestineData {
   timestamp: string;
 }
 
-interface InfrastructureData {
-  schools: number;
-  hospitals: number;
-  mosques: number;
-  churches: number;
-  homes: number;
-  lastUpdated: string;
-  source: string;
-}
+
 
 // Create query client
 const queryClient = new QueryClient({
@@ -93,27 +85,7 @@ async function fetchTechForPalestineData(): Promise<TechForPalestineData> {
   }
 }
 
-async function fetchInfrastructureData(): Promise<InfrastructureData> {
-  try {
-    const response = await fetch('/api/infrastructure', {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-cache'
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-    
-    return await response.json();
-  } catch (error) {
-    console.error('Failed to fetch infrastructure data:', error);
-    throw error;
-  }
-}
+
 
 // Log reveal event
 async function logRevealEvent(data: { 
@@ -262,7 +234,7 @@ function GenocideGauge() {
   const [virtualCounter, setVirtualCounter] = useState(0);
   const [sessionId] = useState(() => crypto.randomUUID());
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; className?: string }>>([]);
-  const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
+
   const [buttonShattered, setButtonShattered] = useState(false);
   const [satiricalMessage, setSatiricalMessage] = useState<string>('');
   const [lastDelta, setLastDelta] = useState<number>(0);
@@ -279,14 +251,7 @@ function GenocideGauge() {
     staleTime: 30000,
   });
 
-  const { data: infrastructureData } = useQuery({
-    queryKey: ['infrastructure-data'],
-    queryFn: fetchInfrastructureData,
-    enabled: !showWarning,
-    retry: 3,
-    retryDelay: 1000,
-    staleTime: 30000,
-  });
+
 
   const revealMutation = useMutation({
     mutationFn: logRevealEvent,
@@ -342,36 +307,7 @@ function GenocideGauge() {
 
 
 
-  // Add Gemini-powered infrastructure ticker facts periodically (limited to 3 items)
-  useEffect(() => {
-    if (!infrastructureData) return;
-    
-    const interval = setInterval(async () => {
-      try {
-        const newFact = await getInfrastructureFact();
-        setInfrastructureTicker(prev => {
-          // Check for duplicates
-          if (prev.includes(newFact)) {
-            return prev; // Don't add duplicate
-          }
-          // Keep only 3 most recent unique facts
-          const updated = [newFact, ...prev].slice(0, 3);
-          return updated;
-        });
-      } catch (error) {
-        console.warn('Failed to get infrastructure fact:', error);
-      }
-    }, 10000); // Every 10 seconds to reduce API calls
 
-    // Add initial fact
-    getInfrastructureFact().then(fact => {
-      setInfrastructureTicker([fact]);
-    }).catch(error => {
-      console.warn('Failed to get initial infrastructure fact:', error);
-    });
-
-    return () => clearInterval(interval);
-  }, [infrastructureData]);
 
   const addToast = (message: string, className?: string) => {
     const id = Math.random().toString(36).substr(2, 9);
