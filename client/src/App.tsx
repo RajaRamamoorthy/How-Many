@@ -57,6 +57,7 @@ async function fetchTechForPalestineData(): Promise<TechForPalestineData> {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
       },
+      cache: 'no-cache'
     });
     
     if (!response.ok) {
@@ -100,6 +101,7 @@ async function fetchInfrastructureData(): Promise<InfrastructureData> {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
       },
+      cache: 'no-cache'
     });
     
     if (!response.ok) {
@@ -272,12 +274,18 @@ function GenocideGauge() {
     queryKey: ['tech-for-palestine-data'],
     queryFn: fetchTechForPalestineData,
     enabled: !showWarning,
+    retry: 3,
+    retryDelay: 1000,
+    staleTime: 30000,
   });
 
   const { data: infrastructureData } = useQuery({
     queryKey: ['infrastructure-data'],
     queryFn: fetchInfrastructureData,
     enabled: !showWarning,
+    retry: 3,
+    retryDelay: 1000,
+    staleTime: 30000,
   });
 
   const revealMutation = useMutation({
