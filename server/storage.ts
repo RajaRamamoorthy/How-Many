@@ -10,17 +10,29 @@ import {
   type InsertRevealEvent 
 } from "@shared/schema";
 
-// Tech For Palestine API interfaces
+// Tech For Palestine API interfaces (actual structure)
 interface TechForPalestineSummary {
-  killed: {
-    total: number;
-    children: number;
-    women: number;
+  gaza: {
+    last_update: string;
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
   };
-  injured: {
-    total: number;
+  west_bank: {
+    last_update: string;
+    killed: {
+      total: number;
+      children: number;
+    };
+    injured: {
+      total: number;
+    };
   };
-  lastDailyUpdate: string; // ISO date
 }
 
 interface WestBankDailyCasualty {
@@ -57,6 +69,29 @@ export class MemStorage implements IStorage {
     this.revealEvents = new Map();
     this.currentId = 1;
     this.eventId = 1;
+    
+    // Initialize with fallback data based on actual Tech For Palestine structure
+    this.techForPalestineDataStore = {
+      id: 1,
+      gazaKilledTotal: 54677,
+      gazaKilledChildren: 18000,
+      gazaKilledWomen: 12400,
+      gazaInjuredTotal: 125530,
+      westBankKilledTotal: 932,
+      lastDailyUpdate: '2025-06-05',
+      timestamp: new Date(),
+    };
+
+    this.infrastructureDamageStore = {
+      id: 1,
+      schools: 625,
+      hospitals: 36,
+      mosques: 600,
+      churches: 3,
+      homes: 200000,
+      lastUpdated: '2025-06-05',
+      timestamp: new Date(),
+    };
   }
 
   async getTechForPalestineData(): Promise<TechForPalestineData | undefined> {
@@ -102,32 +137,20 @@ export class MemStorage implements IStorage {
 
   async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
     try {
-      // Fetch summary data
+      // Fetch summary data from Tech For Palestine
       const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.min.json');
       if (!summaryResponse.ok) {
         throw new Error(`Summary API error: ${summaryResponse.status}`);
       }
       const summary: TechForPalestineSummary = await summaryResponse.json();
 
-      // Fetch West Bank data
-      const westBankResponse = await fetch('https://data.techforpalestine.org/api/v2/west_bank_daily.min.json');
-      if (!westBankResponse.ok) {
-        throw new Error(`West Bank API error: ${westBankResponse.status}`);
-      }
-      const westBankData: WestBankDailyCasualty[] = await westBankResponse.json();
-
-      // Calculate West Bank total for the latest date
-      const latestDate = summary.lastDailyUpdate;
-      const westBankLatest = westBankData.find(entry => entry.date === latestDate);
-      const westBankKilledTotal = westBankLatest?.killed || 0;
-
       const data: InsertTechForPalestineData = {
-        gazaKilledTotal: summary.killed.total,
-        gazaKilledChildren: summary.killed.children,
-        gazaKilledWomen: summary.killed.women,
-        gazaInjuredTotal: summary.injured.total,
-        westBankKilledTotal,
-        lastDailyUpdate: summary.lastDailyUpdate,
+        gazaKilledTotal: summary.gaza.killed.total,
+        gazaKilledChildren: summary.gaza.killed.children,
+        gazaKilledWomen: summary.gaza.killed.women,
+        gazaInjuredTotal: summary.gaza.injured.total,
+        westBankKilledTotal: summary.west_bank.killed.total,
+        lastDailyUpdate: summary.gaza.last_update,
       };
 
       return this.updateTechForPalestineData(data);
