@@ -135,7 +135,6 @@ function GenocideGauge() {
   const [realityTicker, setRealityTicker] = useState<string[]>([]);
   const [buttonShattered, setButtonShattered] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const bodyRef = useRef<HTMLBodyElement>(null);
 
   const { data: casualtyData, isLoading, error } = useQuery({
     queryKey: ['casualty-data'],
@@ -155,15 +154,13 @@ function GenocideGauge() {
     const progression = virtualCounter / casualtyData.totalCasualties;
     const darkeningLevel = Math.floor(progression * 9);
     
-    if (bodyRef.current) {
-      // Remove all darkening classes
-      for (let i = 1; i <= 9; i++) {
-        bodyRef.current.classList.remove(`darkening-${i}`);
-      }
-      // Add current darkening class
-      if (darkeningLevel > 0) {
-        bodyRef.current.classList.add(`darkening-${darkeningLevel}`);
-      }
+    // Remove all darkening classes from body
+    for (let i = 1; i <= 9; i++) {
+      document.body.classList.remove(`darkening-${i}`);
+    }
+    // Add current darkening class
+    if (darkeningLevel > 0) {
+      document.body.classList.add(`darkening-${darkeningLevel}`);
     }
   }, [virtualCounter, casualtyData]);
 
@@ -205,12 +202,19 @@ function GenocideGauge() {
     const newCounter = virtualCounter + 1;
     setVirtualCounter(newCounter);
 
-    // Add shake effect
+    // Add shake effect (or fade for reduced motion)
     if (buttonRef.current) {
-      buttonRef.current.classList.add('shake');
-      setTimeout(() => {
-        buttonRef.current?.classList.remove('shake');
-      }, 300);
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        buttonRef.current.style.opacity = '0.8';
+        setTimeout(() => {
+          if (buttonRef.current) buttonRef.current.style.opacity = '';
+        }, 300);
+      } else {
+        buttonRef.current.classList.add('shake');
+        setTimeout(() => {
+          buttonRef.current?.classList.remove('shake');
+        }, 300);
+      }
     }
 
     // Check if we've reached the threshold
@@ -249,14 +253,11 @@ function GenocideGauge() {
     setVirtualCounter(0);
     setButtonShattered(false);
     sessionStorage.removeItem('genocide-gauge-counter');
-  };
-
-  // Set body ref
-  useEffect(() => {
-    if (bodyRef.current !== document.body) {
-      bodyRef.current = document.body;
+    // Remove darkening classes
+    for (let i = 1; i <= 9; i++) {
+      document.body.classList.remove(`darkening-${i}`);
     }
-  }, []);
+  };
 
   if (showWarning) {
     return <ContentWarningModal onAccept={handleAcceptWarning} onReject={handleRejectWarning} />;
