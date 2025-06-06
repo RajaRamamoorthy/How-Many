@@ -152,12 +152,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Health check endpoint
+  // Gemini-powered satirical quip generator
+  app.get('/api/quip', async (req, res) => {
+    try {
+      const { GoogleGenerativeAI } = await import('@google/generative-ai');
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      
+      const prompt = `Write 5 short, dark-comedy one-liners (≤80 chars each, no slurs) that mock a bureaucracy trying to pretend mass civilian death isn't genocide. Format as a JSON array of strings.`;
+      
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      // Parse the JSON response
+      const quips = JSON.parse(text);
+      res.json(quips);
+    } catch (error) {
+      console.error('Gemini API error:', error);
+      res.status(503).json({ 
+        error: "fallback",
+        message: "AI-generated content temporarily unavailable" 
+      });
+    }
+  });
+
   app.get("/api/health", (req, res) => {
     res.json({ 
       status: "healthy",
       timestamp: new Date().toISOString(),
       service: "how-many-tech-for-palestine",
-      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats"]
+      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats", "/api/quip"]
     });
   });
 
