@@ -227,6 +227,7 @@ function GenocideGauge() {
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; className?: string }>>([]);
   const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
   const [buttonShattered, setButtonShattered] = useState(false);
+  const [satiricalMessage, setSatiricalMessage] = useState<string>('');
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const { data: techForPalestineData, isLoading, error } = useQuery({
@@ -246,9 +247,27 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate reasonable threshold for interaction (10% of total casualties)
+  // Calculate reasonable threshold for interaction (1% of total casualties for meaningful progress)
   const totalThreshold = techForPalestineData ? 
-    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.1) : 1000;
+    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.01) : 100;
+
+  // Update satirical message
+  useEffect(() => {
+    if (!techForPalestineData) return;
+    
+    const updateMessage = async () => {
+      try {
+        const message = await getSatiricalMessage(virtualCounter, totalThreshold);
+        setSatiricalMessage(message);
+      } catch (error) {
+        console.warn('Failed to get satirical message:', error);
+      }
+    };
+
+    updateMessage();
+    const interval = setInterval(updateMessage, 5000); // Update every 5 seconds
+    return () => clearInterval(interval);
+  }, [virtualCounter, totalThreshold, techForPalestineData]);
 
   // Progressive darkening effect
   useEffect(() => {
@@ -465,7 +484,33 @@ function GenocideGauge() {
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Progress: {((virtualCounter / totalThreshold) * 100).toFixed(1)}%
+              Progress: {((virtualCounter / totalThreshold) * 100).toFixed(2)}%
+            </div>
+
+            {/* Satirical Lines */}
+            <div style={{ 
+              textAlign: 'center', 
+              marginTop: '1.5rem', 
+              padding: '1rem',
+              backgroundColor: 'var(--panel-bg)',
+              border: '1px solid var(--border-color)',
+              borderRadius: '8px',
+              minHeight: '60px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              {satiricalMessage && (
+                <p style={{ 
+                  fontSize: '0.9rem', 
+                  color: 'var(--text-muted)', 
+                  fontStyle: 'italic',
+                  margin: 0,
+                  lineHeight: '1.4'
+                }}>
+                  "{satiricalMessage}"
+                </p>
+              )}
             </div>
           </div>
 
