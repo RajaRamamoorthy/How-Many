@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects, getInfrastructureFact } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
+import LanguageSelector from './components/LanguageSelector';
 
 interface TechForPalestineData {
   gaza: {
@@ -547,16 +549,6 @@ function GenocideGauge() {
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
               Progress: {((virtualCounter / totalThreshold) * 100).toFixed(2)}%
-              {lastDelta > 0 && (
-                <div style={{ 
-                  marginTop: '0.5rem', 
-                  fontSize: '0.8rem', 
-                  color: 'var(--blood-red)',
-                  fontWeight: 'bold'
-                }}>
-                  +{lastDelta}% closer to classification
-                </div>
-              )}
             </div>
 
 
