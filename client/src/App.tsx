@@ -466,8 +466,14 @@ function GenocideGauge() {
     <>
       <div className="genocide-gauge">
         <header className="header">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-            <div></div>
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'flex-end', 
+            alignItems: 'center', 
+            marginBottom: '1rem',
+            width: '100%',
+            position: 'relative'
+          }}>
             <LanguageSelector />
           </div>
           <p className="instructions" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', textAlign: 'center' }}>
