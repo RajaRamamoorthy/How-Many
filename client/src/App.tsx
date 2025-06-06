@@ -478,7 +478,7 @@ function GenocideGauge() {
             display: 'flex', 
             justifyContent: 'flex-end', 
             alignItems: 'center', 
-            marginBottom: '1rem',
+            marginBottom: '0.5rem',
             width: '100%',
             position: 'relative'
           }}>
