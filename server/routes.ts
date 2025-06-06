@@ -172,13 +172,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
       const quips = JSON.parse(cleanText);
       
-      // Content moderation filter
+      // Content moderation filter - more permissive for satirical content
       const moderatedQuips = quips.filter((quip: string) => {
         const lowerQuip = quip.toLowerCase();
-        // Filter out potentially harmful content while preserving satirical edge
-        const bannedTerms = ['kill', 'murder', 'rape', 'torture', 'hate', 'terrorist', 'bomb'];
+        // Filter only explicitly harmful content while preserving dark comedy
+        const bannedTerms = ['rape', 'torture', 'terrorist', 'bomb', 'slur'];
         const hasOffensiveContent = bannedTerms.some(term => lowerQuip.includes(term));
-        const isTooLong = quip.length > 85;
+        const isTooLong = quip.length > 90;
         return !hasOffensiveContent && !isTooLong;
       });
       
