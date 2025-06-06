@@ -240,6 +240,7 @@ function GenocideGauge() {
   const [lastDelta, setLastDelta] = useState<number>(0);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState<string>('');
+  const [showFirstTimeTooltip, setShowFirstTimeTooltip] = useState(true);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const { data: techForPalestineData, isLoading, error } = useQuery({
@@ -320,6 +321,11 @@ function GenocideGauge() {
 
   const handleDenialClick = async () => {
     if (!techForPalestineData || buttonShattered) return;
+
+    // Hide first-time tooltip on first click
+    if (showFirstTimeTooltip) {
+      setShowFirstTimeTooltip(false);
+    }
 
     // Single increment per click (1% progress each)
     const delta = 1;
@@ -552,6 +558,13 @@ function GenocideGauge() {
               width: '100%',
               minHeight: '80px'
             }}>
+              {/* First-time user tooltip */}
+              {showFirstTimeTooltip && virtualCounter === 0 && (
+                <div className="first-time-tooltip">
+                  {t('denialConsole.clickHere', 'Click here')}
+                </div>
+              )}
+              
               <button
                 ref={buttonRef}
                 className={`denial-button ${buttonShattered ? 'shattered' : ''}`}

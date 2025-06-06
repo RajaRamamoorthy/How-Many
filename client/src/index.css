@@ -1030,3 +1030,38 @@ body {
     font-size: 2rem;
   }
 }
+
+/* First-time user tooltip */
+.first-time-tooltip {
+  position: absolute;
+  bottom: calc(100% + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--blood-red);
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 1000;
+  pointer-events: none;
+  animation: pulse-tooltip 2s infinite, fadeOut 0.5s ease 4.5s forwards;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.first-time-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--blood-red) transparent transparent transparent;
+}
+
+@keyframes pulse-tooltip {
+  0%, 100% { opacity: 0.9; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
