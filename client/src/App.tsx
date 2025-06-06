@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
 import { getSatiricalMessage, getInfrastructureFact, getRandomRealityFact } from './lib/satirical-messages';
-import ShareCard from './components/ShareCard';
 
 interface TechForPalestineData {
   gaza: {
@@ -219,7 +218,6 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
 function GenocideGauge() {
   const [showWarning, setShowWarning] = useState(true);
   const [showReveal, setShowReveal] = useState(false);
-  const [showShareCard, setShowShareCard] = useState(false);
   const [virtualCounter, setVirtualCounter] = useState(() => {
     const saved = sessionStorage.getItem('genocide-gauge-counter');
     return saved ? parseInt(saved, 10) : 0;
@@ -480,43 +478,6 @@ function GenocideGauge() {
                 </div>
               ))}
             </div>
-
-            <button
-              onClick={() => setShowShareCard(true)}
-              className="share-button"
-              style={{
-                marginTop: '1.5rem',
-                padding: '0.75rem 1.5rem',
-                background: 'var(--blood-red)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '0.5rem',
-                fontSize: '0.875rem',
-                fontWeight: '600',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                width: '100%',
-                justifyContent: 'center'
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.background = '#cc3333';
-                e.currentTarget.style.transform = 'translateY(-1px)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.background = 'var(--blood-red)';
-                e.currentTarget.style.transform = 'translateY(0)';
-              }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
-                <polyline points="16,6 12,2 8,6" />
-                <line x1="12" y1="2" x2="12" y2="15" />
-              </svg>
-              Share Impact Card
-            </button>
           </div>
         </div>
 
@@ -556,14 +517,6 @@ function GenocideGauge() {
         <GenocideReveal 
           techForPalestineData={techForPalestineData} 
           onClose={handleCloseReveal} 
-        />
-      )}
-
-      {/* Share Card Modal */}
-      {showShareCard && techForPalestineData && (
-        <ShareCard 
-          casualtyData={techForPalestineData}
-          onClose={() => setShowShareCard(false)}
         />
       )}
 
