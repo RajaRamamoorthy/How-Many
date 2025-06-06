@@ -151,13 +151,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Health check endpoint
   // Gemini-powered satirical quip generator
   app.get('/api/quip', async (req, res) => {
     try {
+      if (!process.env.GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY not configured');
+      }
+
       const { GoogleGenerativeAI } = await import('@google/generative-ai');
-      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-      const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
       const prompt = `Write 5 short, dark-comedy one-liners (≤80 chars each, no slurs) that mock a bureaucracy trying to pretend mass civilian death isn't genocide. Format as a JSON array of strings.`;
       
@@ -165,8 +168,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const response = await result.response;
       const text = response.text();
       
-      // Parse the JSON response
-      const quips = JSON.parse(text);
+      // Clean and parse the JSON response
+      const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
+      const quips = JSON.parse(cleanText);
       res.json(quips);
     } catch (error) {
       console.error('Gemini API error:', error);
@@ -176,6 +180,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Health check endpoint
 
   app.get("/api/health", (req, res) => {
     res.json({ 
