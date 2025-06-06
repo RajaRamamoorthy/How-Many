@@ -563,6 +563,20 @@ body {
   text-align: right;
 }
 
+/* Language selector z-index fix */
+[data-radix-select-content] {
+  z-index: 9999 !important;
+  position: fixed !important;
+}
+
+[data-radix-select-viewport] {
+  z-index: 9999 !important;
+}
+
+[data-radix-popper-content-wrapper] {
+  z-index: 9999 !important;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .main-panels {

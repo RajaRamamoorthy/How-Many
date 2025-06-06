@@ -32,14 +32,23 @@ export default function LanguageSelector() {
             fontSize: '0.875rem',
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border)',
-            color: 'var(--text-primary)'
+            color: 'var(--text-primary)',
+            position: 'relative',
+            zIndex: 1000
           }}
         >
           <SelectValue placeholder="Language">
             {currentLanguage.nativeName}
           </SelectValue>
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent style={{ 
+          zIndex: 9999,
+          position: 'fixed',
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border)',
+          boxShadow: '0 10px 25px rgba(0, 0, 0, 0.2)',
+          borderRadius: '6px'
+        }}>
           {languages.map((language) => (
             <SelectItem key={language.code} value={language.code}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
