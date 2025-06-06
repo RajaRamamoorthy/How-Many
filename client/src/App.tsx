@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects, getInfrastructureFact } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import LanguageSelector from './components/LanguageSelector';
-import StatsPanel from './components/StatsPanel';
 import { initGA, trackDenialClick, trackContentWarning, trackRevelation } from './lib/analytics';
 
 interface TechForPalestineData {
@@ -389,7 +388,7 @@ function GenocideGauge() {
     // Get stage effects for progressive mechanics
     const effects = getStageEffects(newCounter, totalThreshold);
 
-    // Tactile feedback with button animation and auto-focus
+    // Tactile feedback with button animation
     if (buttonRef.current) {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // Haptic-like button shrink effect
@@ -399,8 +398,6 @@ function GenocideGauge() {
           if (buttonRef.current) {
             buttonRef.current.style.transform = '';
             buttonRef.current.style.transition = '';
-            // Auto-focus for mobile tapping
-            buttonRef.current.focus();
           }
         }, 30);
       }
@@ -589,39 +586,35 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <button
-              ref={buttonRef}
-              className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
-              onClick={handleDenialClick}
-              disabled={buttonShattered}
-              aria-live="polite"
-              aria-label={`Denial button. Current count: ${virtualCounter}`}
-            >
-              {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
-            </button>
+            <div style={{ position: 'relative' }}>
+              <button
+                ref={buttonRef}
+                className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
+                onClick={handleDenialClick}
+                disabled={buttonShattered}
+                aria-live="polite"
+                aria-label={`Denial button. Current count: ${virtualCounter}`}
+              >
+                {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
+              </button>
 
-            {/* Satirical comment container with stable height */}
-            <div style={{
-              minHeight: '80px',
-              marginTop: '1.5rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
+              {/* Material Design Snackbar */}
               {showSnackbar && (
                 <div style={{
-                  textAlign: 'center',
-                  backgroundColor: 'rgba(50, 50, 50, 0.9)',
+                  position: 'absolute',
+                  left: '100%',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  marginLeft: '1rem',
+                  backgroundColor: '#323232',
                   color: 'white',
-                  padding: '1rem 1.5rem',
-                  borderRadius: '8px',
+                  padding: '12px 16px',
+                  borderRadius: '4px',
                   fontSize: '0.875rem',
-                  maxWidth: '400px',
-                  width: '100%',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-                  animation: 'fadeIn 0.3s ease',
-                  fontStyle: 'italic',
-                  lineHeight: '1.4'
+                  maxWidth: '300px',
+                  boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
+                  animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
+                  zIndex: 1000
                 }}>
                   {snackbarMessage}
                 </div>
@@ -637,16 +630,49 @@ function GenocideGauge() {
 
           </div>
 
-          {/* Ground Truth Data */}
+          {/* Reality Feed */}
           <div className="panel reality-feed">
-            <StatsPanel data={{
-              gazaDeaths: techForPalestineData.gaza.killed.total,
-              gazaChildren: techForPalestineData.gaza.killed.children,
-              wbDeaths: techForPalestineData.westBank.killed.total,
-              lastUpdated: techForPalestineData.lastDailyUpdate,
-              infra: infrastructureTicker,
-              infraLastUpdated: infrastructureData?.lastUpdated
-            }} />
+            <div className="panel-header">
+              <h2 className="panel-title">{t('realityFeed.title')}</h2>
+              <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
+            </div>
+
+            <div className="casualty-stats">
+              <div className="stat-item">
+                <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
+                <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
+                <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
+                <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+
+            <div className="infrastructure-feed">
+              <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
+                {t('realityFeed.infrastructureTitle')}
+              </h3>
+              <div className="feed-ticker">
+                {infrastructureTicker.map((fact, index) => (
+                  <div key={index} className="ticker-item">
+                    {fact}
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
+                Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
+              </div>
+            </div>
           </div>
         </div>
 

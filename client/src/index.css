@@ -593,14 +593,10 @@ body {
   z-index: 9999 !important;
 }
 
-/* Mobile responsiveness with improved touch targets */
+/* Mobile responsiveness */
 @media (max-width: 768px) {
-  body {
-    overflow-x: hidden;
-  }
-  
   .header {
-    padding: 0.75rem 1rem;
+    padding: 1rem;
   }
   
   .title {
@@ -610,48 +606,25 @@ body {
   .main-panels {
     grid-template-columns: 1fr;
     gap: 1px;
-    min-height: calc(100vh - 120px);
   }
   
   .panel {
-    padding: 1.5rem 1rem;
-    min-height: auto;
-  }
-  
-  .denial-console {
-    order: 1;
-    min-height: 60vh;
-  }
-  
-  .reality-feed {
-    order: 2;
-    min-height: 40vh;
+    padding: 1rem;
+    min-height: 400px;
   }
   
   .denial-button {
     padding: 1rem 2rem;
     font-size: 1rem;
     max-width: 100%;
-    min-height: 48px;
-    width: 100%;
-    touch-action: manipulation;
   }
   
-  .big-number, .counter-value {
-    font-size: clamp(2.5rem, 8vw, 4rem) !important;
+  .counter-value {
+    font-size: 2.5rem;
   }
   
   .panel-title {
-    font-size: 1.1rem;
-  }
-  
-  .panel-header {
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-  }
-  
-  .denial-counter {
-    margin-bottom: 2rem;
+    font-size: 1.25rem;
   }
   
   .casualty-stats {
@@ -756,118 +729,5 @@ body {
   .snackbar {
     padding: 0.75rem 1rem;
     font-size: 0.75rem;
-  }
-  
-  /* Mobile accordion styles */
-  .mobile-accordion summary {
-    list-style: none;
-    padding: 0.75rem 0;
-    cursor: pointer;
-    user-select: none;
-    transition: color 0.2s ease;
-  }
-  
-  .mobile-accordion summary::-webkit-details-marker {
-    display: none;
-  }
-  
-  .mobile-accordion summary:hover {
-    color: var(--text-primary);
-  }
-  
-  .mobile-accordion[open] summary {
-    color: var(--text-primary);
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1rem;
-  }
-  
-  .accordion-content {
-    animation: slideDown 0.3s ease;
-  }
-  
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  /* Sticky progress bar for mobile */
-  .mobile-progress {
-    position: sticky;
-    bottom: 1rem;
-    margin: 1rem -1rem 0;
-    padding: 0.75rem 1rem;
-    background: var(--bg-secondary);
-    border-top: 1px solid var(--border);
-    z-index: 100;
-  }
-  
-  .mobile-progress-bar {
-    width: 100%;
-    height: 4px;
-    background: var(--bg-tertiary);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  
-  .mobile-progress-fill {
-    height: 100%;
-    background: var(--blood-red);
-    transition: width 0.3s ease;
-    border-radius: 2px;
-  }
-  
-  /* Prevent layout shifts */
-  .denial-button {
-    transform: translateZ(0); /* Force hardware acceleration */
-    backface-visibility: hidden;
-  }
-  
-  .reality-feed {
-    contain: layout; /* Prevent layout recalculation */
-  }
-  
-  .feed-ticker {
-    will-change: transform; /* Optimize animations */
-  }
-  
-  /* Smooth accordion transitions */
-  .mobile-accordion[open] .accordion-content {
-    animation: expandAccordion 0.3s ease-out;
-  }
-  
-  @keyframes expandAccordion {
-    from {
-      max-height: 0;
-      opacity: 0;
-    }
-    to {
-      max-height: 800px;
-      opacity: 1;
-    }
-  }
-  
-  /* Force responsive display to prevent duplication */
-  @media (max-width: 1023px) {
-    .hidden\:lg\:block {
-      display: none !important;
-    }
-    .lg\:hidden {
-      display: block !important;
-    }
-  }
-  
-  @media (min-width: 1024px) {
-    .lg\:hidden {
-      display: none !important;
-    }
-    .hidden\:lg\:block {
-      display: block !important;
-    }
   }
 }
