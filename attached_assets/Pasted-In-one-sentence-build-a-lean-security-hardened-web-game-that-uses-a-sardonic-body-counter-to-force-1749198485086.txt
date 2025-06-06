@@ -1,0 +1,142 @@
+In one sentence: build a lean, security-hardened web game that uses a sardonic body-counter to force players to ask “how many more deaths before we call it genocide?”—and then shows the answer is “one is already too many.”
+
+1 Core vision & learning goal
+Concept – “How Many?” is a single-screen, click-driven satire that increments a global death-toll every time the player presses a giant “Not Yet Genocide” button. After each click the game quips with increasingly absurd, dark-humour pop-ups (“54 607? Let’s not rush to labels…”) until the UI itself rebels and declares “It is genocide” while locking the button.
+
+Learning outcome – Players leave knowing the real Gaza casualty figures (54 607 Palestinians killed, including 15 613 children, as of 4 Jun 2025) and confronting the Genocide Convention criteria that killing a group “in whole or in part” is enough to meet the legal threshold. 
+ochaopt.org
+en.wikipedia.org
+en.wikipedia.org
+
+2 Mechanics & progression
+Stage	Trigger	Screen behaviour (dark-comedy flavour)	Pedagogic hook
+On load	Fetch the latest OCHA PDF, parse Palestinian fatality + child-fatality totals	Numbers animate into view; UI framed like a warped finance dashboard	Establish factual baseline 
+ochaopt.org
+Clicks 1-N	Player hits “Not Yet Genocide”	Counter adds an arbitrary “virtual” death (server-side only; client never stores state) and fires a random satirical toast (“Maybe 100 000, then we’ll talk?)”	Reverse-psychology shows moral bankruptcy of moving goalposts
+Threshold ≥ real toll	Counter ≥ live fatality number	Button shakes, cracks, and is grayed-out; the word GENOCIDE floods the screen; Convention Article II text slides in	Hard-stops denial with legal definition 
+en.wikipedia.org
+Epilogue	5 s after lock	Scrollable fact-panel: children killed, infrastructure destroyed, mental-health stats, UNICEF quote on “unimaginable horrors”	Contextualise suffering beyond raw numbers 
+unicef.org
+
+Micro-loop psychology
+Uses rising cognitive dissonance: Player action (adding deaths) clashes with instinctive discomfort, driving reflection rather than “fun.”
+
+Dark-comedy tone draws on precedents such as Papers, Please and other satirical bureaucracy sims that force complicity before critique. 
+gamestudies.org
+
+Interface subverts “incremental-clicker” tropes (reward loops) to expose their absurdity when human lives are the currency.
+
+3 Narrative & tone guidelines
+Voice – dry, corporate PR speak that slips into gallows humour (“Incident logged. Stakeholder condolences pending…”).
+
+Visual style – stark monochrome UI with blood-red accent that gradually floods the chrome.
+
+Audio – muted office ambience that degrades into static; final state plays a distorted news bulletin.
+
+Content warnings – top-layer modal before play; link to mental-health resources.
+
+4 Data pipeline (live & tamper-proof)
+Primary source – scrape fatality/child-fatality fields from OCHA PDF (Gaza_Reported_Impact_Snapshot_*.pdf). Validate checksum nightly; fallback to cached last-known good JSON. 
+ochaopt.org
+
+Auto-refresh cadence – serverless cron (Cloud Scheduler / Cloudflare Workers) every 12 h; if numbers rise, emit silent patch to CDN JSON so client fetches on next load.
+
+Integrity – TLS 1.3, Sub-resource Integrity (SRI) hashes, read-only origin bucket; no client-side parsing of raw PDF.
+
+5 Security & privacy hardening
+Never bundle API secrets in front-end; retrieve data through a signed, server-side function; rotate key monthly. 
+escape.tech
+
+CSP to ‘self’, strict-dynamic; enable COOP/COEP/COEP for XSS isolation.
+
+No analytics cookies; use anonymised, aggregated Cloudflare Web-Analytics.
+
+Pen-test checklist: OWASP Top 10, dependency-check, Snyk automated in CI.
+
+6 Performance & accessibility
+Ship as a Progressive Web App: app-shell pattern, service-worker caching, <150 kB first load. 
+mobidev.biz
+
+All motion respects prefers-reduced-motion; ARIA live-regions announce counter updates.
+
+Deploy on global edge (e.g. Vercel/Cloudflare Pages) for < 1 s TTFB worldwide.
+
+7 Ethical & legal alignment
+Align messaging with Article II acts (killing, serious harm, destructive conditions). 
+en.wikipedia.org
+
+Reference current ICJ discussion of genocide claims against Israel for topical grounding. 
+apnews.com
+
+Ensure satire punches up—targets policy denialism, not victims.
+
+8 Reverse-psychology & dark-comedy principles
+Follow documented ethics on “dark patterns”: design must discomfort but never coerce spend or data surrender. 
+gamedesignknowledge.com
+
+Use humour the way The Magic Circle or CorpoNation lampoon systemic cruelty—critical, not gratuitous. 
+wired.com
+theguardian.com
+
+9 Prompt template for an AI app-generator
+(Copy-paste into Firebase Studio, Replit AI, etc.)
+
+Project name: How Many?
+Goal: Build a lightweight PWA that confronts users with Gaza casualty figures through a satirical “Not Yet Genocide” clicker mechanic until it irrevocably labels the situation genocide, per UN Convention Article II.
+Must-haves
+
+Auto-fetch Palestinian fatality (54 607) and child fatality (15 613) counts from OCHA PDF (4 Jun 2025) each 12 h; cache JSON; show timestamp.
+
+Single button increments a local “denial counter”; after each press display random gallows-humour toast from a 40-item string array.
+
+When counter ≥ live fatality, disable button, display “GENOCIDE” splash, scroll Article II text.
+
+No external keys on client; serverless function proxies OCHA fetch with secret rotated monthly.
+
+Ship as PWA: <150 kB first-paint, app-shell, service-worker offline fallback.
+
+Security: CSP strict-dynamic, SRI on all assets, automatic dependency updates.
+
+Accessibility: WCAG 2.2 AA, prefers-reduced-motion compliance, ARIA announcements.
+
+Analytics: server-side log-only, anonymised session count; no cookies.
+
+Tone: corporate euphemism that cracks into dark comedy; colour palette grayscale → red on threshold.
+
+License assets under CC-BY-SA; attribute OCHA, UNICEF, UN, Guardian, etc.
+
+Sources
+OCHA fatality PDF (4 Jun 2025) 
+ochaopt.org
+ • UNICEF statement on 50 000+ child casualties 
+unicef.org
+ • Gaza war timeline fatality count 54 607 
+en.wikipedia.org
+ • Genocide Convention definition Article II 
+en.wikipedia.org
+ • AP explainer on genocide case vs Israel 
+apnews.com
+ • API-key security best-practices 
+escape.tech
+ • PWA performance principles 
+mobidev.biz
+ • Ethics of dark patterns in game design 
+gamedesignknowledge.com
+ • Satirical dev comedy in The Magic Circle 
+wired.com
+ • Corporate dystopia satire in CorpoNation 
+theguardian.com
+ • Moral-complicity design in Papers, Please 
+gamestudies.org
+
+
+
+
+
+
+
+
+
+
+Sources
+
