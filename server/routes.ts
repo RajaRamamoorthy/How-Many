@@ -162,7 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
-      const prompt = `Write 5 short, dark-comedy one-liners (≤80 chars each, no slurs) that mock a bureaucracy trying to pretend mass civilian death isn't genocide. Format as a JSON array of strings.`;
+      const prompt = `Write 5 short, dark-comedy one-liners (≤80 chars each) that satirize bureaucratic denial of genocide classification. Use corporate/administrative language to highlight the absurdity of requiring death thresholds. Keep tone sharp but professional. No slurs, explicit content, or targeting individuals. Format as a JSON array of strings.`;
       
       const result = await model.generateContent(prompt);
       const response = await result.response;
@@ -171,7 +171,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clean and parse the JSON response
       const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
       const quips = JSON.parse(cleanText);
-      res.json(quips);
+      
+      // Content moderation filter
+      const moderatedQuips = quips.filter((quip: string) => {
+        const lowerQuip = quip.toLowerCase();
+        // Filter out potentially harmful content while preserving satirical edge
+        const bannedTerms = ['kill', 'murder', 'rape', 'torture', 'hate', 'terrorist', 'bomb'];
+        const hasOffensiveContent = bannedTerms.some(term => lowerQuip.includes(term));
+        const isTooLong = quip.length > 85;
+        return !hasOffensiveContent && !isTooLong;
+      });
+      
+      // Ensure we have content to return
+      if (moderatedQuips.length === 0) {
+        throw new Error('All generated content filtered');
+      }
+      
+      res.json(moderatedQuips);
     } catch (error) {
       console.error('Gemini API error:', error);
       res.status(503).json({ 
@@ -202,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 - ${infrastructureData.mosques} mosques destroyed
 - ${infrastructureData.churches} churches destroyed
 
-Write 6 impactful one-line facts (≤90 chars each) about civilian infrastructure destruction that rotate every 5 seconds. Focus on the human impact. Format as a JSON array of strings.`;
+Write 6 factual one-line statements (≤90 chars each) about civilian infrastructure impact. Focus on humanitarian consequences using professional, measured language. Avoid inflammatory terms. Format as a JSON array of strings.`;
       
       const result = await model.generateContent(prompt);
       const response = await result.response;
