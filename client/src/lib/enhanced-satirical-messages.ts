@@ -1,19 +1,34 @@
 // Enhanced satirical message system with Gemini AI integration and progressive stage mechanics
 
 // Stage-based button text for progressive mechanics
-export function getStageButtonText(currentCount: number, totalCasualties: number): string {
+export function getStageButtonText(currentCount: number, totalCasualties: number, t?: any): string {
   const progress = currentCount / totalCasualties;
   
+  if (!t) {
+    // Fallback to English if no translation function provided
+    if (progress < 0.1) {
+      return "Still Not Genocide";
+    } else if (progress < 0.3) {
+      return "Keep Dismissing";
+    } else if (progress < 0.6) {
+      return "Almost Acceptable";
+    } else if (progress < 0.9) {
+      return "One More Mass Grave?";
+    } else {
+      return "CLASSIFICATION COMPLETE";
+    }
+  }
+  
   if (progress < 0.1) {
-    return "Still Not Genocide";
+    return t('denialConsole.buttons.stillNot');
   } else if (progress < 0.3) {
-    return "Keep Dismissing";
+    return t('denialConsole.buttons.keepDismissing');
   } else if (progress < 0.6) {
-    return "Almost Acceptable";
+    return t('denialConsole.buttons.almostAcceptable');
   } else if (progress < 0.9) {
-    return "One More Mass Grave?";
+    return t('denialConsole.buttons.oneMassGrave');
   } else {
-    return "CLASSIFICATION COMPLETE";
+    return t('denialConsole.buttons.complete');
   }
 }
 

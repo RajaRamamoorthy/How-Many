@@ -219,6 +219,7 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
 }
 
 function GenocideGauge() {
+  const { t, i18n } = useTranslation();
   const [showWarning, setShowWarning] = useState(true);
   const [showReveal, setShowReveal] = useState(false);
   const [virtualCounter, setVirtualCounter] = useState(0);
@@ -465,22 +466,26 @@ function GenocideGauge() {
     <>
       <div className="genocide-gauge">
         <header className="header">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <div></div>
+            <LanguageSelector />
+          </div>
           <p className="instructions" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', textAlign: 'center' }}>
             Click the denial button until the system admits genocide classification
           </p>
-          <h1 className="title">HOW MANY?</h1>
+          <h1 className="title">{t('title')}</h1>
         </header>
 
         <div className="main-panels">
           {/* Denial Console */}
           <div className="panel denial-console">
             <div className="panel-header">
-              <h2 className="panel-title">Official Denial Console</h2>
-              <p className="panel-subtitle">Classification pending review</p>
+              <h2 className="panel-title">{t('denialConsole.title')}</h2>
+              <p className="panel-subtitle">{t('denialConsole.subtitle')}</p>
             </div>
 
             <div className="denial-counter">
-              <div className="counter-label">CIVILIAN DEATHS DISMISSED</div>
+              <div className="counter-label">{t('denialConsole.counter')}</div>
               <div className="big-number" style={{ 
                 fontSize: '96px',
                 fontWeight: '900',
@@ -508,7 +513,11 @@ function GenocideGauge() {
                 color: 'var(--text-secondary)',
                 marginBottom: '1rem'
               }}>
-                {Math.floor((virtualCounter / 100) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString()} / {techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609'} lives denied ({virtualCounter.toFixed(0)}%)
+                {t('denialConsole.livesFormat', {
+                  dismissed: Math.floor((virtualCounter / 100) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString(),
+                  total: techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609',
+                  percent: virtualCounter.toFixed(0)
+                })}
               </div>
             </div>
 
@@ -521,7 +530,7 @@ function GenocideGauge() {
                 aria-live="polite"
                 aria-label={`Denial button. Current count: ${virtualCounter}`}
               >
-                {buttonShattered ? 'CLASSIFICATION COMPLETE' : getStageButtonText(virtualCounter, totalThreshold)}
+                {buttonShattered ? t('denialConsole.buttons.complete') : getStageButtonText(virtualCounter, totalThreshold, t)}
               </button>
 
               {/* Material Design Snackbar */}
@@ -548,7 +557,7 @@ function GenocideGauge() {
             </div>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-              Progress: {((virtualCounter / totalThreshold) * 100).toFixed(2)}%
+              {t('denialConsole.progress', { percent: ((virtualCounter / totalThreshold) * 100).toFixed(2) })}
             </div>
 
 
@@ -559,25 +568,25 @@ function GenocideGauge() {
           {/* Reality Feed */}
           <div className="panel reality-feed">
             <div className="panel-header">
-              <h2 className="panel-title">Reality Feed</h2>
-              <p className="panel-subtitle">Live data from Gaza Strip & West Bank</p>
+              <h2 className="panel-title">{t('realityFeed.title')}</h2>
+              <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
             </div>
 
             <div className="casualty-stats">
               <div className="stat-item">
-                <span className="stat-label">Gaza Deaths</span>
+                <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
                 <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">Gaza Children Deaths</span>
+                <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
                 <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">West Bank Deaths</span>
+                <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
                 <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
               </div>
               <div className="stat-item">
-                <span className="stat-label">Last Updated</span>
+                <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                   {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
                 </span>
@@ -586,7 +595,7 @@ function GenocideGauge() {
 
             <div className="infrastructure-feed">
               <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                What's Been Flattened
+                {t('realityFeed.infrastructureTitle')}
               </h3>
               <div className="feed-ticker">
                 {infrastructureTicker.map((fact, index) => (
