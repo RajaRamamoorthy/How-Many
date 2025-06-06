@@ -377,11 +377,22 @@ function GenocideGauge() {
       }
     }
 
-    // Show satirical message in snackbar
-    if (satiricalMessage) {
-      setSnackbarMessage(satiricalMessage);
-      setShowSnackbar(true);
-      setTimeout(() => setShowSnackbar(false), 3000);
+    // Hide previous snackbar before showing new one
+    if (showSnackbar) {
+      setShowSnackbar(false);
+      // Wait for smooth transition before showing new message
+      setTimeout(() => {
+        if (satiricalMessage) {
+          setSnackbarMessage(satiricalMessage);
+          setShowSnackbar(true);
+        }
+      }, 300); // Allow fade out animation
+    } else {
+      // Show satirical message in snackbar (persists until next click)
+      if (satiricalMessage) {
+        setSnackbarMessage(satiricalMessage);
+        setShowSnackbar(true);
+      }
     }
 
     // Track denial click analytics
