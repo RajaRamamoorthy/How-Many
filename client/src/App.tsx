@@ -478,7 +478,7 @@ function GenocideGauge() {
             </div>
 
             <div className="denial-counter">
-              <div className="counter-label">Lives Ignored</div>
+              <div className="counter-label">CIVILIAN DEATHS DISMISSED</div>
               <div className="big-number" style={{ 
                 fontSize: '96px',
                 fontWeight: '900',
