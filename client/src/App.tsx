@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
-import { getSatiricalMessage, getInfrastructureFact, getRandomRealityFact } from './lib/satirical-messages';
+import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
+import { getInfrastructureFact, getRandomRealityFact } from './lib/satirical-messages';
 
 interface TechForPalestineData {
   gaza: {
@@ -223,7 +224,7 @@ function GenocideGauge() {
     return saved ? parseInt(saved, 10) : 0;
   });
   const [sessionId] = useState(() => crypto.randomUUID());
-  const [toasts, setToasts] = useState<Array<{ id: string; message: string }>>([]);
+  const [toasts, setToasts] = useState<Array<{ id: string; message: string; className?: string }>>([]);
   const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
   const [buttonShattered, setButtonShattered] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -292,22 +293,25 @@ function GenocideGauge() {
     return () => clearInterval(interval);
   }, [infrastructureData]);
 
-  const addToast = (message: string) => {
+  const addToast = (message: string, className?: string) => {
     const id = Math.random().toString(36).substr(2, 9);
-    setToasts(prev => [...prev, { id, message }]);
+    setToasts(prev => [...prev, { id, message, className }]);
   };
 
   const removeToast = (id: string) => {
     setToasts(prev => prev.filter(toast => toast.id !== id));
   };
 
-  const handleDenialClick = () => {
+  const handleDenialClick = async () => {
     if (!techForPalestineData || buttonShattered) return;
 
     const newCounter = virtualCounter + 1;
     setVirtualCounter(newCounter);
 
-    // Add shake effect (or fade for reduced motion)
+    // Get stage effects for progressive mechanics
+    const effects = getStageEffects(newCounter, totalThreshold);
+
+    // Add visual effects based on stage
     if (buttonRef.current) {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         buttonRef.current.style.opacity = '0.8';
@@ -320,6 +324,20 @@ function GenocideGauge() {
           buttonRef.current?.classList.remove('shake');
         }, 300);
       }
+
+      // Apply stage-specific visual effects
+      if (effects.glowEffect) {
+        buttonRef.current.classList.add('glow-effect');
+      }
+      if (effects.crackEffect) {
+        buttonRef.current.classList.add('crack-effect');
+      }
+    }
+
+    // Apply progressive darkening
+    document.body.className = document.body.className.replace(/darkening-\d+/g, '');
+    if (effects.darkeningLevel > 0) {
+      document.body.classList.add(`darkening-${effects.darkeningLevel}`);
     }
 
     // Check if we've reached the threshold
@@ -339,9 +357,15 @@ function GenocideGauge() {
         setShowReveal(true);
       }, 1000);
     } else {
-      // Show satirical message
-      const message = getSatiricalMessage(newCounter, totalThreshold);
-      addToast(message);
+      // Show satirical message (with AI-generated content)
+      try {
+        const message = await getSatiricalMessage(newCounter, totalThreshold);
+        const toastClass = effects.bloodRedToast ? 'toast-blood-red' : '';
+        addToast(message, toastClass);
+      } catch (error) {
+        console.warn('Failed to get satirical message:', error);
+        addToast("System processing... bureaucratic delays expected.");
+      }
     }
   };
 
