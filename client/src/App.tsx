@@ -246,12 +246,9 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate maximum threshold (Gaza + West Bank deaths)
+  // Calculate reasonable threshold for interaction (1% of total casualties)
   const totalThreshold = techForPalestineData ? 
-    Math.max(
-      techForPalestineData.gaza.killed.total,
-      techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total
-    ) : 0;
+    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.01) : 100;
 
   // Progressive darkening effect
   useEffect(() => {
