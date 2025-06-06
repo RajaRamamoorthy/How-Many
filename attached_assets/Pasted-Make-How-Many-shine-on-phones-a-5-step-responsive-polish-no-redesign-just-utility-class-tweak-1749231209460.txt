@@ -1,0 +1,86 @@
+Make “How Many?” shine on phones — a 5-step responsive polish
+(no redesign, just utility-class tweaks & one media query)
+
+#	What to change	Why it helps on ≤ 380 px screens	Tailwind / CSS snippet
+1	Stack the two panels instead of side-by-side	Users scroll naturally; no 50 % cramped columns	```html
+
+<div class="flex flex-col lg:flex-row">...</div> ``` | | **2** | **Fluid headline sizes** with clamp() | Prevents the big 54 677 number from spilling | ```css .big-num { font-size: clamp(3rem, 8vw, 6rem); } ``` | | **3** | **Full-width CTA button** & bigger touch target | 48 px height is Google’s mobile guideline | ```html <button class="w-full py-3 text-sm md:text-base ..."> ``` | | **4** | **Collapse “Reality Feed” into accordion** on mobile | Keeps first-screen focus on the clicker | ```html <details class="lg:hidden border-t"> <summary class="py-2 cursor-pointer">Reality Feed ▾</summary> ...stats list... </details> ``` | | **5** | **Sticky progress bar** just under the button | Shows feedback even as user scrolls | ```html <div class="sticky bottom-4 inset-x-0 mx-4 bg-gray-800 h-2 rounded"> <div style="width:{{ pct }}%" class="h-full bg-red-600 rounded"></div> </div> ``` |
+Drop-in Tailwind classes / media query
+html
+Copy
+Edit
+<!-- wrapper -->
+<div class="min-h-screen flex flex-col bg-zinc-900 text-zinc-100">
+
+  <!-- header -->
+  <header class="text-center py-3 text-xs opacity-80 px-2">
+    Click the denial button until the system admits genocide classification
+  </header>
+
+  <!-- main -->
+  <main class="flex flex-col lg:flex-row lg:divide-x divide-zinc-800 flex-1">
+
+    <!-- Denial console -->
+    <section class="flex flex-col items-center py-6 lg:w-1/2">
+      <h2 class="uppercase tracking-wide text-sm text-zinc-400 mb-1">Official Denial Console</h2>
+      <p class="text-xs opacity-70 mb-6">Classification pending review</p>
+
+      <!-- big number -->
+      <div class="big-num font-extrabold leading-none mb-2">9</div>
+      <p class="text-sm mb-6">
+        <span class="underline decoration-red-600 decoration-4">{{virtual}}</span>
+        / {{fatalityTotal.toLocaleString()}} lives denied ({{pct}} %)
+      </p>
+
+      <!-- button -->
+      <button class="w-full max-w-xs bg-zinc-800 hover:bg-zinc-700 py-3 rounded
+                     text-xs md:text-sm font-semibold tracking-wide transition">
+        STILL NOT GENOCIDE
+      </button>
+
+      <!-- sticky progress (mobile) -->
+      <div class="lg:hidden sticky bottom-4 inset-x-0 mx-6 mt-10 bg-zinc-800 h-2 rounded">
+        <div class="h-full bg-red-600 rounded" style="width: {{pct}}%"></div>
+      </div>
+    </section>
+
+    <!-- Reality Feed -->
+    <section class="lg:w-1/2 px-6 lg:px-10 py-6">
+      <!-- Mobile accordion -->
+      <details class="lg:hidden">
+        <summary class="font-semibold py-2 cursor-pointer">Reality Feed ▾</summary>
+        <!-- stats list here -->
+      </details>
+
+      <!-- Desktop list -->
+      <div class="hidden lg:block">
+        <!-- stats list here -->
+      </div>
+    </section>
+  </main>
+</div>
+
+<style>
+  @media (min-width: 1024px) {
+    .big-num { font-size: 6rem; }
+  }
+  @media (max-width: 639px) {
+    .big-num { font-size: 3.5rem; }
+  }
+</style>
+Tiny UX touches
+Auto-focus the button after each press so users can tap again without scrolling.
+
+Enable viewport meta (looks present but double-check):
+
+html
+Copy
+Edit
+<meta name="viewport" content="width=device-width,initial-scale=1">
+Hide scrollbars on body until the accordion opens to keep first-view clean:
+
+css
+Copy
+Edit
+@media (max-width: 639px){ body{overflow-x:hidden;} }
+Push those tweaks, redeploy, and the site will feel built-for-mobile while preserving the stark, haunting vibe.

@@ -388,7 +388,7 @@ function GenocideGauge() {
     // Get stage effects for progressive mechanics
     const effects = getStageEffects(newCounter, totalThreshold);
 
-    // Tactile feedback with button animation
+    // Tactile feedback with button animation and auto-focus
     if (buttonRef.current) {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         // Haptic-like button shrink effect
@@ -398,6 +398,8 @@ function GenocideGauge() {
           if (buttonRef.current) {
             buttonRef.current.style.transform = '';
             buttonRef.current.style.transition = '';
+            // Auto-focus for mobile tapping
+            buttonRef.current.focus();
           }
         }, 30);
       }
@@ -632,45 +634,95 @@ function GenocideGauge() {
 
           {/* Reality Feed */}
           <div className="panel reality-feed">
-            <div className="panel-header">
-              <h2 className="panel-title">{t('realityFeed.title')}</h2>
-              <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
-            </div>
-
-            <div className="casualty-stats">
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
-                <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
-                <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
-                <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
-                </span>
-              </div>
-            </div>
-
-            <div className="infrastructure-feed">
-              <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                {t('realityFeed.infrastructureTitle')}
-              </h3>
-              <div className="feed-ticker">
-                {infrastructureTicker.map((fact, index) => (
-                  <div key={index} className="ticker-item">
-                    {fact}
+            {/* Mobile accordion */}
+            <details className="mobile-accordion lg:hidden">
+              <summary className="panel-header cursor-pointer select-none">
+                <h2 className="panel-title inline">{t('realityFeed.title')} ▾</h2>
+                <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
+              </summary>
+              
+              <div className="accordion-content">
+                <div className="casualty-stats">
+                  <div className="stat-item">
+                    <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
+                    <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
                   </div>
-                ))}
+                  <div className="stat-item">
+                    <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
+                    <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
+                    <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
+                  </div>
+                  <div className="stat-item">
+                    <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                      {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="infrastructure-feed">
+                  <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
+                    {t('realityFeed.infrastructureTitle')}
+                  </h3>
+                  <div className="feed-ticker">
+                    {infrastructureTicker.map((fact, index) => (
+                      <div key={index} className="ticker-item">
+                        {fact}
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
+                    Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
+                  </div>
+                </div>
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
-                Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
+            </details>
+
+            {/* Desktop view */}
+            <div className="hidden lg:block">
+              <div className="panel-header">
+                <h2 className="panel-title">{t('realityFeed.title')}</h2>
+                <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
+              </div>
+
+              <div className="casualty-stats">
+                <div className="stat-item">
+                  <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
+                  <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
+                  <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
+                  <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
+                </div>
+                <div className="stat-item">
+                  <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                    {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
+                  </span>
+                </div>
+              </div>
+
+              <div className="infrastructure-feed">
+                <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
+                  {t('realityFeed.infrastructureTitle')}
+                </h3>
+                <div className="feed-ticker">
+                  {infrastructureTicker.map((fact, index) => (
+                    <div key={index} className="ticker-item">
+                      {fact}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
+                  Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
+                </div>
               </div>
             </div>
           </div>
