@@ -46,19 +46,67 @@ const queryClient = new QueryClient({
 
 // Fetch functions for Tech For Palestine data
 async function fetchTechForPalestineData(): Promise<TechForPalestineData> {
-  const response = await fetch('/api/now.json');
-  if (!response.ok) {
-    throw new Error('Failed to fetch Tech For Palestine data');
+  try {
+    const response = await fetch('/api/now.json', {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    const data = await response.json();
+    
+    // Transform backend data to frontend interface
+    return {
+      gaza: {
+        killed: {
+          total: data.gaza.killed.total,
+          children: data.gaza.killed.children,
+          women: data.gaza.killed.women,
+        },
+        injured: {
+          total: data.gaza.injured.total,
+        },
+      },
+      westBank: {
+        killed: {
+          total: data.westBank.killed.total,
+        },
+      },
+      lastDailyUpdate: data.lastDailyUpdate,
+      source: data.source || 'Tech For Palestine',
+      timestamp: data.timestamp,
+    };
+  } catch (error) {
+    console.error('Failed to fetch Tech For Palestine data:', error);
+    throw error;
   }
-  return response.json();
 }
 
 async function fetchInfrastructureData(): Promise<InfrastructureData> {
-  const response = await fetch('/api/infrastructure');
-  if (!response.ok) {
-    throw new Error('Failed to fetch infrastructure data');
+  try {
+    const response = await fetch('/api/infrastructure', {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
+    
+    return await response.json();
+  } catch (error) {
+    console.error('Failed to fetch infrastructure data:', error);
+    throw error;
   }
-  return response.json();
 }
 
 // Log reveal event

@@ -1,0 +1,53 @@
+[vite] connecting...
+[vite] connected.
+Failed to fetch
+at window.fetch (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:218642)
+at Lt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:2712)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3859
+at I (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3866)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:299
+at Array.map (<anonymous>)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:236
+at Array.flatMap (<anonymous>)
+at _t (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:202)
+at Ut (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:123)
+Cannot read properties of undefined (reading 'frame')
+at new ErrorOverlay (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/@vite/client:425:26)
+at mt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:183:2678)
+at q (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:1405)
+at Ut (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:187:1092)
+at async Bt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:894)
+at async Ce (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:1212)
+at async Le (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:3209)
+at async HTMLDocument.handleClick (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:9283)
+Failed to fetch
+at window.fetch (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:218642)
+at Lt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:2712)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3859
+at I (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3866)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:299
+at Array.map (<anonymous>)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:236
+at Array.flatMap (<anonymous>)
+at _t (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:202)
+at Ut (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:123)
+Cannot read properties of undefined (reading 'frame')
+at new ErrorOverlay (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/@vite/client:425:26)
+at mt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:183:2678)
+at q (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:1405)
+at Ut (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:187:1092)
+at async Bt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:894)
+at async Ce (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:1212)
+at async Le (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:3209)
+at async HTMLDocument.handleClick (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:9283)
+Failed to fetch
+at window.fetch (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:218642)
+at Lt (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:2712)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3859
+at I (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:184:3866)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:299
+at Array.map (<anonymous>)
+at https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:236
+at Array.flatMap (<anonymous>)
+at _t (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:185:202)
+at Ut (https://848618b8-dffd-4c87-9215-e1a2d805e0ee-00-8lcz6jbgl26r.worf.replit.dev/:191:123)
