@@ -246,9 +246,9 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate reasonable threshold for interaction (1% of total casualties)
+  // Calculate reasonable threshold for interaction (10% of total casualties)
   const totalThreshold = techForPalestineData ? 
-    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.01) : 100;
+    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.1) : 1000;
 
   // Progressive darkening effect
   useEffect(() => {
