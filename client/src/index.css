@@ -74,10 +74,10 @@ body {
 
 .panel {
   background: var(--bg-secondary);
-  padding: 2rem;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
-  min-height: 600px;
+  min-height: 500px;
 }
 
 .denial-console {
@@ -98,8 +98,8 @@ body {
 
 .panel-header {
   text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -117,7 +117,7 @@ body {
 /* Denial Console */
 .denial-counter {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .counter-label {
