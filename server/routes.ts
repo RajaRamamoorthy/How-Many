@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertGameInteractionSchema } from "@shared/schema";
+import { insertRevealEventSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -25,34 +25,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Log game interaction for analytics (anonymized)
-  app.post("/api/game-interaction", async (req, res) => {
+  // Log reveal event for analytics (anonymized)
+  app.post("/api/reveal-event", async (req, res) => {
     try {
-      const validatedData = insertGameInteractionSchema.parse(req.body);
-      const interaction = await storage.logGameInteraction(validatedData);
-      res.json({ success: true, id: interaction.id });
+      const validatedData = insertRevealEventSchema.parse(req.body);
+      const event = await storage.logRevealEvent(validatedData);
+      res.json({ success: true, id: event.id });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
-          message: "Invalid interaction data",
+          message: "Invalid reveal event data",
           errors: error.errors 
         });
       }
-      console.error("Error logging game interaction:", error);
+      console.error("Error logging reveal event:", error);
       res.status(500).json({ 
-        message: "Failed to log interaction",
+        message: "Failed to log reveal event",
         error: "INTERNAL_SERVER_ERROR" 
       });
     }
   });
 
-  // Get anonymized interaction statistics
+  // Get anonymized reveal statistics
   app.get("/api/stats", async (req, res) => {
     try {
-      const totalInteractions = await storage.getGameInteractionCount();
+      const totalReveals = await storage.getRevealEventCount();
       res.json({ 
-        totalInteractions,
-        message: "Anonymized interaction statistics" 
+        totalReveals,
+        message: "Anonymized reveal statistics" 
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
@@ -68,7 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ 
       status: "healthy",
       timestamp: new Date().toISOString(),
-      service: "how-many-game" 
+      service: "genocide-gauge" 
     });
   });
 

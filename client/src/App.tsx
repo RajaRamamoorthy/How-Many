@@ -1,28 +1,407 @@
-import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "@/pages/home";
+import { useState, useEffect, useRef } from 'react';
+import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
+import { getSatiricalMessage, getRandomRealityFact } from './lib/satirical-messages';
 
-function Router() {
+interface CasualtyData {
+  id: number;
+  totalCasualties: number;
+  childCasualties: number;
+  source: string;
+  lastUpdated: string;
+  isActive: boolean;
+}
+
+// Create query client
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 3,
+      staleTime: 12 * 60 * 60 * 1000, // 12 hours
+    },
+  },
+});
+
+// Fetch function for casualty data
+async function fetchCasualtyData(): Promise<CasualtyData> {
+  const response = await fetch('/api/casualty-data');
+  if (!response.ok) {
+    throw new Error('Failed to fetch casualty data');
+  }
+  return response.json();
+}
+
+// Log reveal event
+async function logRevealEvent(data: { sessionId: string; virtualCount: number; realCount: number }) {
+  const response = await fetch('/api/reveal-event', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to log reveal event');
+  }
+  return response.json();
+}
+
+function ContentWarningModal({ onAccept, onReject }: { onAccept: () => void; onReject: () => void }) {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={Home} />
-    </Switch>
+    <div className="modal-overlay">
+      <div className="modal">
+        <div className="modal-header">
+          <h2 className="modal-title">⚠ CONTENT WARNING</h2>
+        </div>
+        <div className="modal-content">
+          <p><strong>Welcome, compliance officer.</strong></p>
+          <p>Your task: decide how many Palestinian lives constitute genocide. Click until satisfied.</p>
+          <p>This interactive tool addresses real-world violence and loss of life. Content includes:</p>
+          <ul style={{ marginLeft: '1rem', marginBottom: '1rem' }}>
+            <li>• References to casualties of war</li>
+            <li>• Dark humor and satirical commentary</li>
+            <li>• Discussion of genocide and human rights</li>
+          </ul>
+          <p><strong>Mental Health Resources:</strong><br />
+          Crisis Text Line: Text HOME to 741741<br />
+          National Suicide Prevention Lifeline: 988</p>
+        </div>
+        <div className="modal-actions">
+          <button className="button" onClick={onReject}>Exit</button>
+          <button className="button primary" onClick={onAccept}>I Understand, Continue</button>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function App() {
+function GenocideReveal({ casualtyData, onClose }: { casualtyData: CasualtyData; onClose: () => void }) {
+  return (
+    <div className="genocide-reveal">
+      <div className="reveal-content">
+        <h1 className="reveal-title">IT *IS* GENOCIDE</h1>
+        <p className="reveal-text">
+          The legal threshold has been exceeded. The denial protocol has failed.
+        </p>
+        
+        <div className="reveal-article">
+          <h3>UN Convention on Genocide - Article II</h3>
+          <blockquote>
+            "Genocide means any of the following acts committed with intent to destroy, 
+            in whole <strong>or in part</strong>, a national, ethnical, racial or religious group, 
+            as such: (a) Killing members of the group..."
+          </blockquote>
+        </div>
+        
+        <p className="reveal-text">
+          <strong>{casualtyData.totalCasualties.toLocaleString()} Palestinians killed</strong> • 
+          <strong> {casualtyData.childCasualties.toLocaleString()} children</strong>
+        </p>
+        
+        <p className="reveal-text" style={{ fontSize: '1rem', marginTop: '2rem' }}>
+          The scale and intensity of killing in Gaza is unprecedented.
+          <br />
+          International law does not require complete extermination.
+        </p>
+        
+        <button className="reveal-button" onClick={onClose}>
+          Share if *one* was already too many
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Toast({ message, onClose }: { message: string; onClose: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(onClose, 4000);
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  return (
+    <div className="toast">
+      <button className="toast-close" onClick={onClose}>×</button>
+      <div className="toast-message">{message}</div>
+    </div>
+  );
+}
+
+function GenocideGauge() {
+  const [showWarning, setShowWarning] = useState(true);
+  const [showReveal, setShowReveal] = useState(false);
+  const [virtualCounter, setVirtualCounter] = useState(() => {
+    const saved = sessionStorage.getItem('genocide-gauge-counter');
+    return saved ? parseInt(saved, 10) : 0;
+  });
+  const [sessionId] = useState(() => crypto.randomUUID());
+  const [toasts, setToasts] = useState<Array<{ id: string; message: string }>>([]);
+  const [realityTicker, setRealityTicker] = useState<string[]>([]);
+  const [buttonShattered, setButtonShattered] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLBodyElement>(null);
+
+  const { data: casualtyData, isLoading, error } = useQuery({
+    queryKey: ['casualty-data'],
+    queryFn: fetchCasualtyData,
+    enabled: !showWarning,
+  });
+
+  const revealMutation = useMutation({
+    mutationFn: logRevealEvent,
+    onError: (error) => console.warn('Failed to log reveal event:', error),
+  });
+
+  // Progressive darkening effect
+  useEffect(() => {
+    if (!casualtyData) return;
+    
+    const progression = virtualCounter / casualtyData.totalCasualties;
+    const darkeningLevel = Math.floor(progression * 9);
+    
+    if (bodyRef.current) {
+      // Remove all darkening classes
+      for (let i = 1; i <= 9; i++) {
+        bodyRef.current.classList.remove(`darkening-${i}`);
+      }
+      // Add current darkening class
+      if (darkeningLevel > 0) {
+        bodyRef.current.classList.add(`darkening-${darkeningLevel}`);
+      }
+    }
+  }, [virtualCounter, casualtyData]);
+
+  // Save counter to sessionStorage
+  useEffect(() => {
+    sessionStorage.setItem('genocide-gauge-counter', virtualCounter.toString());
+  }, [virtualCounter]);
+
+  // Add reality ticker facts periodically
+  useEffect(() => {
+    if (!casualtyData) return;
+    
+    const interval = setInterval(() => {
+      const newFact = getRandomRealityFact();
+      setRealityTicker(prev => {
+        const updated = [newFact, ...prev].slice(0, 8); // Keep only last 8
+        return updated;
+      });
+    }, 8000);
+
+    // Add initial fact
+    setRealityTicker([getRandomRealityFact()]);
+
+    return () => clearInterval(interval);
+  }, [casualtyData]);
+
+  const addToast = (message: string) => {
+    const id = Math.random().toString(36).substr(2, 9);
+    setToasts(prev => [...prev, { id, message }]);
+  };
+
+  const removeToast = (id: string) => {
+    setToasts(prev => prev.filter(toast => toast.id !== id));
+  };
+
+  const handleDenialClick = () => {
+    if (!casualtyData || buttonShattered) return;
+
+    const newCounter = virtualCounter + 1;
+    setVirtualCounter(newCounter);
+
+    // Add shake effect
+    if (buttonRef.current) {
+      buttonRef.current.classList.add('shake');
+      setTimeout(() => {
+        buttonRef.current?.classList.remove('shake');
+      }, 300);
+    }
+
+    // Check if we've reached the threshold
+    if (newCounter >= casualtyData.totalCasualties) {
+      setButtonShattered(true);
+      
+      // Log the reveal event
+      revealMutation.mutate({
+        sessionId,
+        virtualCount: newCounter,
+        realCount: casualtyData.totalCasualties,
+      });
+
+      // Show genocide reveal after brief delay
+      setTimeout(() => {
+        setShowReveal(true);
+      }, 1000);
+    } else {
+      // Show satirical message
+      const message = getSatiricalMessage(newCounter, casualtyData.totalCasualties);
+      addToast(message);
+    }
+  };
+
+  const handleAcceptWarning = () => {
+    setShowWarning(false);
+  };
+
+  const handleRejectWarning = () => {
+    window.close();
+  };
+
+  const handleCloseReveal = () => {
+    setShowReveal(false);
+    // Reset for another round
+    setVirtualCounter(0);
+    setButtonShattered(false);
+    sessionStorage.removeItem('genocide-gauge-counter');
+  };
+
+  // Set body ref
+  useEffect(() => {
+    if (bodyRef.current !== document.body) {
+      bodyRef.current = document.body;
+    }
+  }, []);
+
+  if (showWarning) {
+    return <ContentWarningModal onAccept={handleAcceptWarning} onReject={handleRejectWarning} />;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="genocide-gauge" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ color: 'var(--text-muted)', marginBottom: '1rem' }}>Loading current data...</div>
+          <div style={{ color: 'var(--blood-red)' }}>●</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !casualtyData) {
+    return (
+      <div className="genocide-gauge" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <div style={{ textAlign: 'center', maxWidth: '400px' }}>
+          <h2 style={{ color: 'var(--blood-red)', marginBottom: '1rem' }}>Data Unavailable</h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
+            Truth unavailable while connection dead—some parallels there.
+          </p>
+          <button className="button primary" onClick={() => window.location.reload()}>
+            Retry Connection
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="genocide-gauge">
+        <header className="header">
+          <h1 className="title">GENOCIDE GAUGE</h1>
+          <p className="subtitle">Interactive Threshold Assessment System</p>
+        </header>
+
+        <div className="main-panels">
+          {/* Denial Console */}
+          <div className="panel denial-console">
+            <div className="panel-header">
+              <h2 className="panel-title">Official Denial Console</h2>
+              <p className="panel-subtitle">Classification pending review</p>
+            </div>
+
+            <div className="denial-counter">
+              <div className="counter-label">Denial Counter</div>
+              <div className="counter-value" style={{ 
+                color: virtualCounter > casualtyData.totalCasualties * 0.8 ? 'var(--blood-red)' : 'var(--text-primary)' 
+              }}>
+                {virtualCounter.toLocaleString()}
+              </div>
+              <div className="counter-unit">incidents processed</div>
+            </div>
+
+            <button
+              ref={buttonRef}
+              className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
+              onClick={handleDenialClick}
+              disabled={buttonShattered}
+              aria-live="polite"
+              aria-label={`Denial button. Current count: ${virtualCounter}`}
+            >
+              {buttonShattered ? 'CLASSIFICATION COMPLETE' : 'Still *Not* Genocide'}
+            </button>
+
+            <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+              Progress: {((virtualCounter / casualtyData.totalCasualties) * 100).toFixed(1)}%
+            </div>
+          </div>
+
+          {/* Reality Feed */}
+          <div className="panel reality-feed">
+            <div className="panel-header">
+              <h2 className="panel-title">Reality Feed</h2>
+              <p className="panel-subtitle">Live data from Gaza Strip</p>
+            </div>
+
+            <div className="casualty-stats">
+              <div className="stat-item">
+                <span className="stat-label">Total Casualties</span>
+                <span className="stat-value">{casualtyData.totalCasualties.toLocaleString()}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">Children Killed</span>
+                <span className="stat-value children">{casualtyData.childCasualties.toLocaleString()}</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">Data Source</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>UN OCHA</span>
+              </div>
+              <div className="stat-item">
+                <span className="stat-label">Last Updated</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {new Date(casualtyData.lastUpdated).toLocaleDateString()}
+                </span>
+              </div>
+            </div>
+
+            <div className="reality-ticker">
+              <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
+                Infrastructure Impact
+              </h3>
+              {realityTicker.map((fact, index) => (
+                <div key={index} className="ticker-item">
+                  {fact}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Toast Notifications */}
+      <div className="toast-container">
+        {toasts.map(toast => (
+          <Toast
+            key={toast.id}
+            message={toast.message}
+            onClose={() => removeToast(toast.id)}
+          />
+        ))}
+      </div>
+
+      {/* Genocide Reveal Overlay */}
+      {showReveal && (
+        <GenocideReveal casualtyData={casualtyData} onClose={handleCloseReveal} />
+      )}
+
+      {/* Screen Reader Live Region */}
+      <div aria-live="polite" aria-atomic="true" className="sr-only">
+        {virtualCounter > 0 && `Counter updated to ${virtualCounter.toLocaleString()}`}
+        {buttonShattered && "Classification threshold reached. System failure detected."}
+      </div>
+    </>
+  );
+}
+
+export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <GenocideGauge />
     </QueryClientProvider>
   );
 }
-
-export default App;

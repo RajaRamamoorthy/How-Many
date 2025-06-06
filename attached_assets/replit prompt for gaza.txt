@@ -1,0 +1,84 @@
+TL;DR for the agent
+Goal Redesign the current “Incident Assessment Dashboard” into a visually striking, single-screen Genocide Counter that uses dark comedy to hammer home the question, “How many Palestinians must die before we call it genocide?” The UI must be crystal clear, emotionally disquieting (not “playful”), and instantly convey the gap between bureaucratic denial and reality.
+
+1 Visual & UX overhaul
+sql
+Copy
+Edit
+• Style                       → grim, monochrome interface (#111/#eee); only the rising
+                                 death-meter and critical warnings may use blood-red (#B00020).
+• Layout                      → split-panel card:
+     ↳ LEFT  : “Official Denial Console”
+              – central button labelled “Still *Not* Genocide”
+              – faux-bureaucratic metre that increments with each click
+              – random satirical tooltips after every press
+     ↳ RIGHT : “Reality Feed”
+              – live fatality stats from OCHA (total + children)
+              – ticker of real-world facts (e.g., hospitals bombed, displaced persons)
+• Typography                  → use variable font ‘Inter’ with bold numeric tabular-lining for counters.
+• Motion                      → subtle shake on every click; if `prefers-reduced-motion` then fade only.
+• Tone cues                   → replace bland headings:
+     “Incident Assessment Dashboard”       → **“GENOCIDE GAUGE”**
+     “Current Assessment Level”            → **“Denial Counter”**
+• Colour progression          → page background gradually darkens 5 % per 5 000 virtual deaths;
+                                 when virtual ≥ real, entire screen flashes once, button shatters,
+                                 and a giant overlay reads **“IT *IS* GENOCIDE.”**
+2 Copy & Dark-Comedy scripting
+yaml
+Copy
+Edit
+• Intro modal (after content warning):
+    “Welcome, compliance officer. Your task: decide how many Palestinian lives
+     constitute genocide. Click until satisfied.”
+• Toast library (array of 40 lines, sample):
+    – “53 946?  Let’s not be dramatic…”
+    – “Just a statistical blip—keep going.”
+    – “Remember: labels have consequences for investors.”
+• Post-reveal panel:
+    – UN Genocide Convention Article II (highlight ‘in whole or in part’)
+    – Link: ‘Full casualty log at OCHA →’
+    – Button: “Share if *one* was already too many.”
+3 Data & Logic (keep security budget-friendly)
+pgsql
+Copy
+Edit
+• Cloudflare Worker fetches the latest PDF from
+  https://www.ochaopt.org/content/reported-impact-snapshot-gaza-strip-YYYY-MM-DD
+    – Parse total fatalities & child fatalities, cache JSON <5 kB
+    – Signed URL; no credential leaks to client.
+• Front-end JS loads cached JSON, stores only the numbers + timestamp.
+• Virtual counter stored in `sessionStorage` so browser refresh retains user’s own denial climb,
+  but never writes to server (privacy-safe).
+• When virtual >= real:
+      – stop counter, trigger reveal(),
+      – disable pointer events on button,
+      – push anonymous “revealReached” event to server (no PII).
+4 Accessibility & Performance
+sql
+Copy
+Edit
+• WCAG 2.2 AA – all colour ratios ≥ 4.5:1
+• ARIA live-region announces counter updates & final reveal.
+• Bundle <130 kB gzipped; critical CSS inlined.
+• Service-worker caches app-shell + last JSON; offline shows placard:
+      “Truth unavailable while connection dead—some parallels there.”
+5 Security / DevOps checklist
+pgsql
+Copy
+Edit
+✔  CSP strict-dynamic, frame-ancestors 'none'
+✔  SRI hashes on all CDNs
+✔  No 3rd-party analytics (use Cloudflare logpush)
+✔  CI runs OWASP-Dependency-Check + ESLint ‘security’ plugin
+Deliverables the AI should emit
+index.html – split-panel structure + modal templates
+
+style.css – monochrome theme, colour-shift keyframes, reduced-motion fallbacks
+
+main.js – data fetch, click logic, toasts, reveal routine, sessionStorage
+
+worker.js – Cloudflare fetch + JSON cache (commented with API route)
+
+README.md – 90-second deploy guide, env-vars, pen-test notes
+
+➡ Replit AI: regenerate the entire project from scratch with the above spec; preserve only the casualty-fetching worker if already functional.

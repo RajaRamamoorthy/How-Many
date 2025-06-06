@@ -1,22 +1,22 @@
-import { casualtyData, gameInteractions, type CasualtyData, type InsertCasualtyData, type GameInteraction, type InsertGameInteraction } from "@shared/schema";
+import { casualtyData, revealEvents, type CasualtyData, type InsertCasualtyData, type RevealEvent, type InsertRevealEvent } from "@shared/schema";
 
 export interface IStorage {
   getCasualtyData(): Promise<CasualtyData | undefined>;
   updateCasualtyData(data: InsertCasualtyData): Promise<CasualtyData>;
-  logGameInteraction(interaction: InsertGameInteraction): Promise<GameInteraction>;
-  getGameInteractionCount(): Promise<number>;
+  logRevealEvent(event: InsertRevealEvent): Promise<RevealEvent>;
+  getRevealEventCount(): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
   private casualtyDataStore: CasualtyData | undefined;
-  private gameInteractions: Map<number, GameInteraction>;
+  private revealEvents: Map<number, RevealEvent>;
   private currentId: number;
-  private interactionId: number;
+  private eventId: number;
 
   constructor() {
-    this.gameInteractions = new Map();
+    this.revealEvents = new Map();
     this.currentId = 1;
-    this.interactionId = 1;
+    this.eventId = 1;
     
     // Initialize with current Gaza casualty data as of June 4, 2025
     this.casualtyDataStore = {
@@ -43,19 +43,19 @@ export class MemStorage implements IStorage {
     return this.casualtyDataStore;
   }
 
-  async logGameInteraction(interaction: InsertGameInteraction): Promise<GameInteraction> {
-    const id = this.interactionId++;
-    const gameInteraction: GameInteraction = {
-      ...interaction,
+  async logRevealEvent(event: InsertRevealEvent): Promise<RevealEvent> {
+    const id = this.eventId++;
+    const revealEvent: RevealEvent = {
+      ...event,
       id,
       timestamp: new Date(),
     };
-    this.gameInteractions.set(id, gameInteraction);
-    return gameInteraction;
+    this.revealEvents.set(id, revealEvent);
+    return revealEvent;
   }
 
-  async getGameInteractionCount(): Promise<number> {
-    return this.gameInteractions.size;
+  async getRevealEventCount(): Promise<number> {
+    return this.revealEvents.size;
   }
 }
 
