@@ -167,6 +167,19 @@ function GenocideReveal({
   techForPalestineData: TechForPalestineData; 
   onClose: () => void;
 }) {
+  const [shareToast, setShareToast] = useState<string>('');
+
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText('https://howmanymore.xyz/');
+      setShareToast('URL copied to clipboard! Paste anywhere to share.');
+      setTimeout(() => setShareToast(''), 3000);
+    } catch (error) {
+      setShareToast('Failed to copy URL. Please copy manually: https://howmanymore.xyz/');
+      setTimeout(() => setShareToast(''), 5000);
+    }
+  };
+
   return (
     <div className="genocide-reveal">
       <div className="reveal-content">
@@ -197,9 +210,30 @@ function GenocideReveal({
           International law does not require complete extermination.
         </p>
         
-        <button className="reveal-button" onClick={onClose}>
+        <button className="reveal-button" onClick={handleShare}>
           Share if *one* was already too many
         </button>
+
+        {shareToast && (
+          <div style={{
+            position: 'fixed',
+            bottom: '2rem',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'rgba(255, 255, 255, 0.95)',
+            color: '#333',
+            padding: '1rem 1.5rem',
+            borderRadius: '8px',
+            fontSize: '0.9rem',
+            fontWeight: '500',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+            zIndex: 3000,
+            maxWidth: '90vw',
+            textAlign: 'center'
+          }}>
+            {shareToast}
+          </div>
+        )}
       </div>
     </div>
   );
