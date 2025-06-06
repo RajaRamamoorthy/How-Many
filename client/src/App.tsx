@@ -456,7 +456,7 @@ function GenocideGauge() {
               aria-live="polite"
               aria-label={`Denial button. Current count: ${virtualCounter}`}
             >
-              {buttonShattered ? 'CLASSIFICATION COMPLETE' : 'Still *Not* Genocide'}
+              {buttonShattered ? 'CLASSIFICATION COMPLETE' : getStageButtonText(virtualCounter, totalThreshold)}
             </button>
 
             <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
@@ -492,15 +492,25 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <div className="reality-ticker">
+            <div className="infrastructure-panel">
               <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
                 Infrastructure Destroyed
               </h3>
-              {infrastructureTicker.map((fact, index) => (
-                <div key={index} className="ticker-item">
-                  {fact}
+              <div className="infrastructure-table">
+                <div className="table-header">
+                  <div className="header-category">Category</div>
+                  <div className="header-units">Units</div>
                 </div>
-              ))}
+                {infrastructureData && formatInfrastructureData(infrastructureData).map((item, index) => (
+                  <div key={index} className="table-row" title={item.tooltip}>
+                    <div className="cell-category">{item.category}</div>
+                    <div className="cell-units">{item.count.toLocaleString()} {item.unit.split(' ')[0]}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
+                Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
+              </div>
             </div>
           </div>
         </div>
