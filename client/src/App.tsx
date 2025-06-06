@@ -284,7 +284,7 @@ function GenocideGauge() {
 
 
 
-  // Add Gemini-powered infrastructure ticker facts periodically
+  // Add Gemini-powered infrastructure ticker facts periodically (limited to 3 items)
   useEffect(() => {
     if (!infrastructureData) return;
     
@@ -292,13 +292,18 @@ function GenocideGauge() {
       try {
         const newFact = await getInfrastructureFact();
         setInfrastructureTicker(prev => {
-          const updated = [newFact, ...prev].slice(0, 8); // Keep only last 8
+          // Check for duplicates
+          if (prev.includes(newFact)) {
+            return prev; // Don't add duplicate
+          }
+          // Keep only 3 most recent unique facts
+          const updated = [newFact, ...prev].slice(0, 3);
           return updated;
         });
       } catch (error) {
         console.warn('Failed to get infrastructure fact:', error);
       }
-    }, 5000); // Every 5 seconds as per spec
+    }, 10000); // Every 10 seconds to reduce API calls
 
     // Add initial fact
     getInfrastructureFact().then(fact => {

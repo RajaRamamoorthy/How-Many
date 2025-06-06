@@ -197,11 +197,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cached infrastructure facts to prevent duplicates and reduce API calls
+  let infrastructureFeedCache: string[] = [];
+  let lastInfrastructureFetch = 0;
+  const INFRASTRUCTURE_CACHE_DURATION = 30000; // 30 seconds
+
   // Gemini-powered infrastructure impact summarizer
   app.get('/api/infrastructure-feed', async (req, res) => {
     try {
       if (!process.env.GEMINI_API_KEY) {
         throw new Error('GEMINI_API_KEY not configured');
+      }
+
+      const now = Date.now();
+      
+      // Use cache if available and recent
+      if (infrastructureFeedCache.length > 0 && (now - lastInfrastructureFetch) < INFRASTRUCTURE_CACHE_DURATION) {
+        const randomFact = infrastructureFeedCache[Math.floor(Math.random() * infrastructureFeedCache.length)];
+        return res.json([randomFact]);
       }
 
       // Get latest infrastructure data
@@ -218,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 - ${infrastructureData.mosques} mosques destroyed
 - ${infrastructureData.churches} churches destroyed
 
-Write 6 factual one-line statements (≤90 chars each) about civilian infrastructure impact. Focus on humanitarian consequences using professional, measured language. Avoid inflammatory terms. Format as a JSON array of strings.`;
+Write 10 diverse factual one-line statements (≤90 chars each) about civilian infrastructure impact. Focus on humanitarian consequences, displacement, services disruption. Use professional language. Format as a JSON array of strings.`;
       
       const result = await model.generateContent(prompt);
       const response = await result.response;
@@ -227,7 +240,14 @@ Write 6 factual one-line statements (≤90 chars each) about civilian infrastruc
       // Clean and parse the JSON response
       const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
       const facts = JSON.parse(cleanText);
-      res.json(facts);
+      
+      // Update cache
+      infrastructureFeedCache = facts;
+      lastInfrastructureFetch = now;
+      
+      // Return a single random fact
+      const randomFact = facts[Math.floor(Math.random() * facts.length)];
+      res.json([randomFact]);
     } catch (error) {
       console.error('Gemini infrastructure feed error:', error);
       res.status(503).json({ 
