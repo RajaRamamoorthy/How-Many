@@ -474,20 +474,19 @@ function GenocideGauge() {
         position: 'relative'
       }}>
         <header className="header">
-          <div style={{ 
-            display: 'flex', 
-            justifyContent: 'flex-end', 
-            alignItems: 'center', 
-            marginBottom: '0.5rem',
-            width: '100%',
-            position: 'relative'
-          }}>
-            <LanguageSelector />
-          </div>
           <p className="instructions" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', textAlign: 'center' }}>
             Your mission: re-classify mass killing as 'acceptable losses' - until you can't
           </p>
-          <h1 className="title">{t('title')}</h1>
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            width: '100%',
+            position: 'relative'
+          }}>
+            <h1 className="title" style={{ margin: 0, flex: 1, textAlign: 'left' }}>{t('title')}</h1>
+            <LanguageSelector />
+          </div>
         </header>
 
         <div className="main-panels" style={{

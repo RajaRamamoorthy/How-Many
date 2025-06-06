@@ -633,15 +633,23 @@ body {
   }
   
   .header {
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid var(--border);
   }
   
   .title {
-    font-size: 1.75rem;
-    line-height: 1.2;
-    margin-bottom: 0.5rem;
+    font-size: 1.75rem !important;
+    text-align: center !important;
+    margin-bottom: 0.5rem !important;
   }
+  
+  .header > div:last-child {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 0.75rem;
+  }
+  
+
   
   .main-panels {
     grid-template-columns: 1fr;
