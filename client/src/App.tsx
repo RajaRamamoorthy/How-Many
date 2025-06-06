@@ -219,10 +219,7 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
 function GenocideGauge() {
   const [showWarning, setShowWarning] = useState(true);
   const [showReveal, setShowReveal] = useState(false);
-  const [virtualCounter, setVirtualCounter] = useState(() => {
-    const saved = sessionStorage.getItem('genocide-gauge-counter');
-    return saved ? parseInt(saved, 10) : 0;
-  });
+  const [virtualCounter, setVirtualCounter] = useState(0);
   const [sessionId] = useState(() => crypto.randomUUID());
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; className?: string }>>([]);
   const [infrastructureTicker, setInfrastructureTicker] = useState<string[]>([]);
@@ -285,10 +282,7 @@ function GenocideGauge() {
     }
   }, [virtualCounter, totalThreshold]);
 
-  // Save counter to sessionStorage
-  useEffect(() => {
-    sessionStorage.setItem('genocide-gauge-counter', virtualCounter.toString());
-  }, [virtualCounter]);
+
 
   // Add Gemini-powered infrastructure ticker facts periodically
   useEffect(() => {

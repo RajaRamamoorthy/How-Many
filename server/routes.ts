@@ -162,7 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       
-      const prompt = `Generate 5 satirical one-liners (≤80 chars each) mocking bureaucratic language used to avoid genocide classification. Use corporate euphemisms and administrative doublespeak. Examples: "Regrettably insufficient casualties for classification" or "We're reviewing threshold optimization protocols". Format as JSON array of strings.`;
+      const prompt = `Generate 5 dark comedy one-liners (≤80 chars each) mocking bureaucrats avoiding genocide classification. Mix corporate speak with casual dismissiveness. Examples: "Not quite genocide yet, just aggressive downsizing" or "Maybe try again after lunch?" Format as JSON array of strings.`;
       
       const result = await model.generateContent(prompt);
       const response = await result.response;
