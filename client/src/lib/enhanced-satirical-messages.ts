@@ -147,3 +147,56 @@ export function formatInfrastructureData(data: any): Array<{ category: string; c
       index === array.findIndex(other => other.category === item.category)
     );
 }
+
+// Fetch AI-generated infrastructure impact facts
+async function fetchInfrastructureFacts(): Promise<string[]> {
+  try {
+    const response = await fetch('/api/infrastructure-feed');
+    if (!response.ok) {
+      throw new Error('Infrastructure feed API unavailable');
+    }
+    return await response.json();
+  } catch (error) {
+    console.warn('Falling back to static infrastructure facts:', error);
+    return [];
+  }
+}
+
+let infrastructureFactsCache: string[] = [];
+let lastInfrastructureFetchTime = 0;
+const INFRASTRUCTURE_CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+export async function getInfrastructureFact(): Promise<string> {
+  // Try to use fresh Gemini-generated infrastructure facts
+  const now = Date.now();
+  if (infrastructureFactsCache.length === 0 && (now - lastInfrastructureFetchTime) > INFRASTRUCTURE_CACHE_DURATION) {
+    try {
+      const freshFacts = await fetchInfrastructureFacts();
+      if (freshFacts.length > 0) {
+        infrastructureFactsCache = freshFacts;
+        lastInfrastructureFetchTime = now;
+      }
+    } catch (error) {
+      console.warn('Infrastructure feed API failed, using static content');
+    }
+  }
+  
+  // Use Gemini content if available, otherwise fallback to static
+  if (infrastructureFactsCache.length > 0) {
+    return infrastructureFactsCache[Math.floor(Math.random() * infrastructureFactsCache.length)];
+  }
+  
+  // Fallback to static infrastructure facts
+  const staticFacts = [
+    "200,000 homes destroyed - entire families made homeless",
+    "625 schools destroyed - education system systematically dismantled", 
+    "36 hospitals destroyed - medical care denied to civilians",
+    "600 mosques destroyed - places of worship systematically targeted",
+    "3 churches destroyed - religious minorities not spared",
+    "Infrastructure destruction leaves 2.3 million without basic services",
+    "Civilian buildings targeted despite protected status under international law",
+    "Systematic destruction of Gaza's civil society infrastructure"
+  ];
+  
+  return staticFacts[Math.floor(Math.random() * staticFacts.length)];
+}

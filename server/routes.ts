@@ -181,6 +181,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gemini-powered infrastructure impact summarizer
+  app.get('/api/infrastructure-feed', async (req, res) => {
+    try {
+      if (!process.env.GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY not configured');
+      }
+
+      // Get latest infrastructure data
+      const infrastructureData = await storage.fetchLatestInfrastructureData();
+      
+      const { GoogleGenerativeAI } = await import('@google/generative-ai');
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      
+      const prompt = `Based on this infrastructure damage data from Gaza:
+- ${infrastructureData.homes.toLocaleString()} homes destroyed
+- ${infrastructureData.schools} schools destroyed  
+- ${infrastructureData.hospitals} hospitals destroyed
+- ${infrastructureData.mosques} mosques destroyed
+- ${infrastructureData.churches} churches destroyed
+
+Write 6 impactful one-line facts (≤90 chars each) about civilian infrastructure destruction that rotate every 5 seconds. Focus on the human impact. Format as a JSON array of strings.`;
+      
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      // Clean and parse the JSON response
+      const cleanText = text.replace(/```json\n?|\n?```/g, '').trim();
+      const facts = JSON.parse(cleanText);
+      res.json(facts);
+    } catch (error) {
+      console.error('Gemini infrastructure feed error:', error);
+      res.status(503).json({ 
+        error: "fallback",
+        message: "AI-generated infrastructure feed temporarily unavailable" 
+      });
+    }
+  });
+
   // Health check endpoint
 
   app.get("/api/health", (req, res) => {
@@ -188,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       status: "healthy",
       timestamp: new Date().toISOString(),
       service: "how-many-tech-for-palestine",
-      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats", "/api/quip"]
+      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats", "/api/quip", "/api/infrastructure-feed"]
     });
   });
 

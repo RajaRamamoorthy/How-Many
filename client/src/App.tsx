@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
-import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
-import { getInfrastructureFact, getRandomRealityFact } from './lib/satirical-messages';
+import { getSatiricalMessage, formatInfrastructureData, getStageButtonText, getStageEffects, getInfrastructureFact } from './lib/enhanced-satirical-messages';
+import { getRandomRealityFact } from './lib/satirical-messages';
 
 interface TechForPalestineData {
   gaza: {
@@ -275,20 +275,28 @@ function GenocideGauge() {
     sessionStorage.setItem('genocide-gauge-counter', virtualCounter.toString());
   }, [virtualCounter]);
 
-  // Add infrastructure ticker facts periodically
+  // Add Gemini-powered infrastructure ticker facts periodically
   useEffect(() => {
     if (!infrastructureData) return;
     
-    const interval = setInterval(() => {
-      const newFact = getInfrastructureFact(infrastructureData);
-      setInfrastructureTicker(prev => {
-        const updated = [newFact, ...prev].slice(0, 8); // Keep only last 8
-        return updated;
-      });
+    const interval = setInterval(async () => {
+      try {
+        const newFact = await getInfrastructureFact();
+        setInfrastructureTicker(prev => {
+          const updated = [newFact, ...prev].slice(0, 8); // Keep only last 8
+          return updated;
+        });
+      } catch (error) {
+        console.warn('Failed to get infrastructure fact:', error);
+      }
     }, 5000); // Every 5 seconds as per spec
 
     // Add initial fact
-    setInfrastructureTicker([getInfrastructureFact(infrastructureData)]);
+    getInfrastructureFact().then(fact => {
+      setInfrastructureTicker([fact]);
+    }).catch(error => {
+      console.warn('Failed to get initial infrastructure fact:', error);
+    });
 
     return () => clearInterval(interval);
   }, [infrastructureData]);
@@ -492,19 +500,14 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <div className="infrastructure-panel">
+            <div className="infrastructure-feed">
               <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                Infrastructure Destroyed
+                Infrastructure Impact
               </h3>
-              <div className="infrastructure-table">
-                <div className="table-header">
-                  <div className="header-category">Category</div>
-                  <div className="header-units">Units</div>
-                </div>
-                {infrastructureData && formatInfrastructureData(infrastructureData).map((item, index) => (
-                  <div key={index} className="table-row" title={item.tooltip}>
-                    <div className="cell-category">{item.category}</div>
-                    <div className="cell-units">{item.count.toLocaleString()} {item.unit.split(' ')[0]}</div>
+              <div className="feed-ticker">
+                {infrastructureTicker.map((fact, index) => (
+                  <div key={index} className="ticker-item">
+                    {fact}
                   </div>
                 ))}
               </div>
