@@ -144,12 +144,17 @@ function GenocideReveal({
   const [shareToast, setShareToast] = useState<string>('');
 
   const handleShare = async () => {
+    const totalCasualties = techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total;
+    const shareUrl = `${window.location.origin}/?utm_source=Share&utm_medium=genocide_reveal&utm_campaign=classification_complete&casualties=${totalCasualties}`;
+    
     try {
-      await navigator.clipboard.writeText('https://howmanymore.xyz/');
+      await navigator.clipboard.writeText(shareUrl);
+      trackShareButton('clipboard', totalCasualties);
       setShareToast('URL copied to clipboard! Paste anywhere to share.');
       setTimeout(() => setShareToast(''), 3000);
     } catch (error) {
-      setShareToast('Failed to copy URL. Please copy manually: https://howmanymore.xyz/');
+      trackShareButton('url', totalCasualties);
+      setShareToast(`Failed to copy URL. Please copy manually: ${shareUrl}`);
       setTimeout(() => setShareToast(''), 5000);
     }
   };
@@ -325,6 +330,7 @@ function GenocideGauge() {
     // Hide first-time tooltip on first click
     if (showFirstTimeTooltip) {
       setShowFirstTimeTooltip(false);
+      trackTooltipInteraction('clicked');
     }
 
     // Single increment per click (1% progress each)
@@ -332,6 +338,11 @@ function GenocideGauge() {
     const newCounter = virtualCounter + delta;
     setVirtualCounter(newCounter);
     setLastDelta(delta);
+
+    // Track main CTA button click with comprehensive data
+    const buttonText = getStageButtonText(newCounter, totalThreshold, t);
+    const totalCasualties = techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total;
+    trackMainCTA(newCounter, newCounter, buttonText, totalCasualties);
 
 
 
@@ -560,7 +571,7 @@ function GenocideGauge() {
             }}>
               {/* First-time user tooltip */}
               {showFirstTimeTooltip && virtualCounter === 0 && (
-                <div className="first-time-tooltip">
+                <div className="first-time-tooltip" onAnimationStart={() => trackTooltipInteraction('shown')}>
                   {t('denialConsole.clickHere', 'Click here')}
                 </div>
               )}

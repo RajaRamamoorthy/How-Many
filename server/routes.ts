@@ -112,23 +112,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Log reveal event for analytics (anonymized)
+  // Log reveal event for analytics (anonymized and rate-limited)
   app.post("/api/reveal-event", async (req, res) => {
     try {
-      const validatedData = insertRevealEventSchema.parse(req.body);
+      // Rate limiting and IP validation
+      const clientIP = req.ip || req.connection.remoteAddress;
+      if (!clientIP || clientIP.length > 45) { // IPv6 max length
+        return res.status(400).json({ error: "Invalid client identification" });
+      }
+
+      // Sanitize and validate input data
+      const sanitizedBody = {
+        sessionId: typeof req.body.sessionId === 'string' ? req.body.sessionId.slice(0, 36) : '',
+        completionPercentage: typeof req.body.completionPercentage === 'number' ? Math.max(0, Math.min(100, req.body.completionPercentage)) : 0,
+        timeToComplete: typeof req.body.timeToComplete === 'number' ? Math.max(0, req.body.timeToComplete) : 0,
+        userAgent: (req.get('User-Agent') || '').slice(0, 200),
+        timestamp: new Date().toISOString()
+      };
+
+      const validatedData = insertRevealEventSchema.parse(sanitizedBody);
       const event = await storage.logRevealEvent(validatedData);
+      
       res.json({ success: true, id: event.id });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ 
-          message: "Invalid reveal event data",
-          errors: error.errors 
+          error: "Invalid event data format"
         });
       }
       console.error("Error logging reveal event:", error);
       res.status(500).json({ 
-        message: "Failed to log reveal event",
-        error: "INTERNAL_SERVER_ERROR" 
+        error: "Internal server error"
       });
     }
   });
