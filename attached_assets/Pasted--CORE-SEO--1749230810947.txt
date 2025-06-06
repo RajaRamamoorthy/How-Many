@@ -1,0 +1,72 @@
+<!-- ──────────────────────────────────────────────────────
+     CORE SEO
+     ─────────────────────────────────────────────────── -->
+<title>How Many More? | Dark-Satire Clicker Exposing Gaza’s Genocide</title>
+<meta name="description"
+      content="Play How Many More?—a stark, satirical game that asks how many Palestinian lives must be lost before the world calls it genocide. Live casualty data, dark comedy, zero cookies." />
+<link rel="canonical" href="https://howmanymore.xyz/" />
+
+<!-- Keywords are optional nowadays; include only if you want them -->
+<meta name="keywords"
+      content="Gaza genocide game, Palestinian casualties counter, dark satire clicker, Tech for Palestine data, human rights interactive" />
+
+<meta name="author" content="Adhav (howmanymore.xyz)" />
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
+
+<!-- ──────────────────────────────────────────────────────
+     OPEN GRAPH / FACEBOOK / LINKEDIN
+     ─────────────────────────────────────────────────── -->
+<meta property="og:type"        content="website" />
+<meta property="og:url"         content="https://howmanymore.xyz/" />
+<meta property="og:title"       content="How Many More? – Live Genocide Counter for Gaza" />
+<meta property="og:description" content="A dark-comedy clicker that confronts you with real-time Gaza death tolls. How many more lives will it take?" />
+<meta property="og:image"       content="https://howmanymore.xyz/og-image.png" />
+<meta property="og:image:alt"   content="Stylised counter reading 54,000+ Gazans killed, button labelled Still Not Genocide." />
+<meta property="og:site_name"   content="HowManyMore" />
+
+<!-- ──────────────────────────────────────────────────────
+     TWITTER / X CARD
+     ─────────────────────────────────────────────────── -->
+<meta name="twitter:card"        content="summary_large_image" />
+<meta name="twitter:site"        content="@howmanymore_xyz" />   <!-- if you have one -->
+<meta name="twitter:title"       content="How Many More? – Dark Clicker on Gaza’s Genocide" />
+<meta name="twitter:description" content="Interactive satire powered by live Tech For Palestine data. Click to see how denial breaks." />
+<meta name="twitter:image"       content="https://howmanymore.xyz/og-image.png" />
+
+<!-- ──────────────────────────────────────────────────────
+     PWA & ACCESSIBILITY EXTRAS (optional but useful)
+     ─────────────────────────────────────────────────── -->
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#111111" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+<!-- ──────────────────────────────────────────────────────
+     JSON-LD STRUCTURED DATA  (helps Google understand)
+     ─────────────────────────────────────────────────── -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Game",
+  "name": "How Many More?",
+  "url": "https://howmanymore.xyz/",
+  "description": "An interactive dark-satire clicker that reveals the scale of Palestinian deaths in Gaza and the West Bank in real time.",
+  "genre": "Social impact, Satire, Browser game",
+  "author": {
+    "@type": "Person",
+    "name": "Adhav"
+  },
+  "inLanguage": "en",
+  "publisher": {
+    "@type": "Organization",
+    "name": "HowManyMore Project"
+  },
+  "keywords": [
+    "Gaza",
+    "Genocide",
+    "Palestine",
+    "Satire game",
+    "Human rights"
+  ]
+}
+</script>
