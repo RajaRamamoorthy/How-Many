@@ -666,21 +666,7 @@ function GenocideGauge() {
               </div>
             </div>
 
-            <div className="infrastructure-feed">
-              <h3 style={{ fontSize: '1rem', marginBottom: '1rem', color: 'var(--text-secondary)' }}>
-                {t('realityFeed.infrastructureTitle')}
-              </h3>
-              <div className="feed-ticker">
-                {infrastructureTicker.map((fact, index) => (
-                  <div key={index} className="ticker-item">
-                    {fact}
-                  </div>
-                ))}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
-                Data: Tech For Palestine, updated {infrastructureData?.lastUpdated}
-              </div>
-            </div>
+
           </div>
         </div>
 
