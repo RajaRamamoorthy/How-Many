@@ -485,7 +485,7 @@ function GenocideGauge() {
             <LanguageSelector />
           </div>
           <p className="instructions" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', textAlign: 'center' }}>
-            Click the denial button until the system admits genocide classification
+            Your mission: re-classify mass killing as 'acceptable losses' - until you can't
           </p>
           <h1 className="title">{t('title')}</h1>
         </header>
