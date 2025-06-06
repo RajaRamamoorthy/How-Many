@@ -297,66 +297,80 @@ body {
   justify-content: center;
   z-index: 2000;
   animation: reveal-flash 0.5s ease;
-  overflow-y: auto;
+  overflow: hidden;
   padding: 1rem;
 }
 
 .reveal-content {
   text-align: center;
-  max-width: 90vw;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 2rem;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-width: 1200px;
+  overflow: hidden;
+  padding: 1rem;
 }
 
 .reveal-title {
-  font-size: clamp(3rem, 8vw, 8rem);
+  font-size: clamp(2rem, 6vw, 4rem);
   font-weight: 900;
   color: white;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
   animation: pulse-glow 2s infinite;
+  flex-shrink: 0;
 }
 
 .reveal-text {
-  font-size: 1.5rem;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
   color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 2rem;
-  line-height: 1.5;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+  flex-shrink: 0;
 }
 
 .reveal-article {
   background: rgba(255, 255, 255, 0.1);
-  padding: 2rem;
-  margin: 2rem 0;
+  padding: 1rem;
+  margin: 1rem 0;
   border-left: 4px solid white;
+  flex-shrink: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 800px;
 }
 
 .reveal-article h3 {
-  font-size: 1.25rem;
-  margin-bottom: 1rem;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  margin-bottom: 0.5rem;
   color: white;
 }
 
 .reveal-article blockquote {
   font-style: italic;
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.95);
+  margin: 0;
 }
 
 .reveal-button {
   background: white;
   color: var(--blood-red-dark);
   border: none;
-  padding: 1rem 2rem;
-  font-size: 1.25rem;
+  padding: 0.75rem 1.5rem;
+  font-size: clamp(1rem, 2.5vw, 1.1rem);
   font-weight: 700;
   cursor: pointer;
   transition: all 0.3s ease;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  margin-top: 2rem;
+  margin-top: 1rem;
+  flex-shrink: 0;
+  border-radius: 4px;
 }
 
 .reveal-button:hover {
@@ -892,40 +906,47 @@ body {
   }
   
   /* Genocide reveal mobile optimization */
+  .genocide-reveal {
+    padding: 0.5rem;
+  }
+  
   .reveal-content {
-    padding: 0.75rem;
+    padding: 0.5rem;
+    height: 100vh;
+    justify-content: space-evenly;
   }
   
   .reveal-title {
-    font-size: 2.5rem;
-    margin-bottom: 1rem;
+    font-size: 2rem !important;
+    margin-bottom: 0.5rem !important;
   }
   
   .reveal-text {
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
-    line-height: 1.4;
+    font-size: 0.85rem !important;
+    margin-bottom: 0.5rem !important;
+    line-height: 1.3 !important;
   }
   
   .reveal-article {
-    padding: 0.75rem;
-    margin: 0.75rem 0;
+    padding: 0.75rem !important;
+    margin: 0.5rem 0 !important;
+    flex-shrink: 2 !important;
   }
   
   .reveal-article h3 {
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
+    font-size: 0.8rem !important;
+    margin-bottom: 0.25rem !important;
   }
   
   .reveal-article blockquote {
-    font-size: 0.85rem;
-    line-height: 1.4;
+    font-size: 0.75rem !important;
+    line-height: 1.3 !important;
   }
   
   .reveal-button {
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-    max-width: 280px;
+    padding: 0.6rem 1rem !important;
+    font-size: 0.8rem !important;
+    margin-top: 0.5rem !important;
   }
   
   /* Snackbar mobile optimization */
