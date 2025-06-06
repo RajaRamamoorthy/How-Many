@@ -247,9 +247,8 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate reasonable threshold for interaction (10% of total casualties for meaningful progress)
-  const totalThreshold = techForPalestineData ? 
-    Math.ceil((techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total) * 0.1) : 1000;
+  // Calculate threshold for 5% progress per click (20 clicks total)
+  const totalThreshold = 20;
 
   // Update satirical message
   useEffect(() => {
@@ -450,8 +449,10 @@ function GenocideGauge() {
     <>
       <div className="genocide-gauge">
         <header className="header">
+          <p className="instructions" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1rem', textAlign: 'center' }}>
+            Click the denial button until the system admits genocide classification
+          </p>
           <h1 className="title">HOW MANY?</h1>
-          <p className="subtitle">Tech For Palestine Live Edition</p>
         </header>
 
         <div className="main-panels">
