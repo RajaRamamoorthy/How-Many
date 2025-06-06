@@ -639,39 +639,14 @@ function GenocideGauge() {
 
           {/* Ground Truth Data */}
           <div className="panel reality-feed">
-            {/* Mobile: Accordion */}
-            <details className="mobile-accordion block lg:hidden">
-              <summary className="panel-header cursor-pointer select-none">
-                <h2 className="panel-title inline">▼ Ground Truth Data</h2>
-                <p className="panel-subtitle">Live figures from Gaza Strip & West Bank</p>
-              </summary>
-              <div className="accordion-content">
-                <StatsPanel data={{
-                  gazaDeaths: techForPalestineData.gaza.killed.total,
-                  gazaChildren: techForPalestineData.gaza.killed.children,
-                  wbDeaths: techForPalestineData.westBank.killed.total,
-                  lastUpdated: techForPalestineData.lastDailyUpdate,
-                  infra: infrastructureTicker,
-                  infraLastUpdated: infrastructureData?.lastUpdated
-                }} />
-              </div>
-            </details>
-
-            {/* Desktop: Static Panel */}
-            <div className="hidden lg:block">
-              <div className="panel-header">
-                <h2 className="panel-title">Ground Truth Data</h2>
-                <p className="panel-subtitle">Live figures from Gaza Strip & West Bank</p>
-              </div>
-              <StatsPanel data={{
-                gazaDeaths: techForPalestineData.gaza.killed.total,
-                gazaChildren: techForPalestineData.gaza.killed.children,
-                wbDeaths: techForPalestineData.westBank.killed.total,
-                lastUpdated: techForPalestineData.lastDailyUpdate,
-                infra: infrastructureTicker,
-                infraLastUpdated: infrastructureData?.lastUpdated
-              }} />
-            </div>
+            <StatsPanel data={{
+              gazaDeaths: techForPalestineData.gaza.killed.total,
+              gazaChildren: techForPalestineData.gaza.killed.children,
+              wbDeaths: techForPalestineData.westBank.killed.total,
+              lastUpdated: techForPalestineData.lastDailyUpdate,
+              infra: infrastructureTicker,
+              infraLastUpdated: infrastructureData?.lastUpdated
+            }} />
           </div>
         </div>
 
