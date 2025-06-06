@@ -569,21 +569,24 @@ function GenocideGauge() {
 
               {/* Material Design Snackbar */}
               {showSnackbar && (
-                <div style={{
-                  position: 'absolute',
-                  left: '100%',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  marginLeft: '1rem',
+                <div className="snackbar" style={{
+                  position: 'fixed',
+                  left: window.innerWidth > 768 ? '100%' : '1rem',
+                  top: window.innerWidth > 768 ? '50%' : 'auto',
+                  bottom: window.innerWidth > 768 ? 'auto' : '1rem',
+                  right: window.innerWidth <= 768 ? '1rem' : 'auto',
+                  transform: window.innerWidth > 768 ? 'translateY(-50%)' : 'none',
+                  marginLeft: window.innerWidth > 768 ? '1rem' : '0',
                   backgroundColor: '#323232',
                   color: 'white',
                   padding: '12px 16px',
                   borderRadius: '4px',
                   fontSize: '0.875rem',
-                  maxWidth: '300px',
+                  maxWidth: window.innerWidth > 768 ? '300px' : 'none',
                   boxShadow: '0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12)',
                   animation: 'slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s forwards',
-                  zIndex: 1000
+                  zIndex: 1000,
+                  wordWrap: 'break-word'
                 }}>
                   {snackbarMessage}
                 </div>
@@ -606,22 +609,103 @@ function GenocideGauge() {
               <p className="panel-subtitle">{t('realityFeed.subtitle')}</p>
             </div>
 
-            <div className="casualty-stats">
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.gazaDeaths')}</span>
-                <span className="stat-value">{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
+            <div className="casualty-stats" style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '1rem',
+              marginBottom: '1.5rem',
+              width: '100%'
+            }}>
+              <div className="stat-item" style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '1rem',
+                background: 'var(--bg-secondary)',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                minHeight: '80px',
+                justifyContent: 'center'
+              }}>
+                <span className="stat-label" style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--text-muted)',
+                  marginBottom: '0.5rem',
+                  fontWeight: '500'
+                }}>{t('realityFeed.gazaDeaths')}</span>
+                <span className="stat-value" style={{
+                  fontSize: '1.5rem',
+                  fontWeight: '700',
+                  color: 'var(--text-primary)',
+                  fontVariantNumeric: 'tabular-nums'
+                }}>{techForPalestineData.gaza.killed.total.toLocaleString()}</span>
               </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.gazaChildrenDeaths')}</span>
-                <span className="stat-value children">{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
+              <div className="stat-item" style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '1rem',
+                background: 'var(--bg-secondary)',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                minHeight: '80px',
+                justifyContent: 'center'
+              }}>
+                <span className="stat-label" style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--text-muted)',
+                  marginBottom: '0.5rem',
+                  fontWeight: '500'
+                }}>{t('realityFeed.gazaChildrenDeaths')}</span>
+                <span className="stat-value children" style={{
+                  fontSize: '1.5rem',
+                  fontWeight: '700',
+                  color: 'var(--blood-red)',
+                  fontVariantNumeric: 'tabular-nums'
+                }}>{techForPalestineData.gaza.killed.children.toLocaleString()}</span>
               </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.westBankDeaths')}</span>
-                <span className="stat-value">{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
+              <div className="stat-item" style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '1rem',
+                background: 'var(--bg-secondary)',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                minHeight: '80px',
+                justifyContent: 'center'
+              }}>
+                <span className="stat-label" style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--text-muted)',
+                  marginBottom: '0.5rem',
+                  fontWeight: '500'
+                }}>{t('realityFeed.westBankDeaths')}</span>
+                <span className="stat-value" style={{
+                  fontSize: '1.5rem',
+                  fontWeight: '700',
+                  color: 'var(--text-primary)',
+                  fontVariantNumeric: 'tabular-nums'
+                }}>{techForPalestineData.westBank.killed.total.toLocaleString()}</span>
               </div>
-              <div className="stat-item">
-                <span className="stat-label">{t('realityFeed.lastUpdated')}</span>
-                <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <div className="stat-item" style={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '1rem',
+                background: 'var(--bg-secondary)',
+                borderRadius: '8px',
+                border: '1px solid var(--border)',
+                minHeight: '80px',
+                justifyContent: 'center'
+              }}>
+                <span className="stat-label" style={{
+                  fontSize: '0.75rem',
+                  color: 'var(--text-muted)',
+                  marginBottom: '0.5rem',
+                  fontWeight: '500'
+                }}>{t('realityFeed.lastUpdated')}</span>
+                <span style={{ 
+                  fontSize: '0.875rem', 
+                  color: 'var(--text-secondary)',
+                  fontWeight: '500'
+                }}>
                   {new Date(techForPalestineData.lastDailyUpdate).toLocaleDateString()}
                 </span>
               </div>
