@@ -1,0 +1,57 @@
+==================  START PROMPT v3  ==================
+
+PROJECT: “How Many?” – Context-Rich, Gemini-Powered Edition  
+OBJECTIVE  
+• Show infrastructure damage with clear units & no duplicates.  
+• Improve the clicker experience by adding escalating stage-changes (visual + audio cues) every 10 % of the real death tally.  
+• Fetch extra satirical toasts on demand from Gemini; if that fails, fall back to the static array.  
+• Maintain Tech For Palestine data credits & privacy guards.
+
+────────────────────────────────────────
+1 DATA – endpoints remain unchanged
+────────────────────────────────────────
+summary.min.json, casualties_daily.min.json, west_bank_daily.min.json, infrastructure-damaged.min.json
+
+NEW aggregation rule  
+‣ Parse `infrastructure-damaged` → group by `category`.  
+‣ Calculate **total units per category** and deduplicate identical lines.  
+‣ Render as “625 schools destroyed” (unit = schools) in a scroll list.  
+‣ Optional: for categories with `percentage` field, append “(~39 % of all schools in Gaza)”.  
+‣ Always show “Last updated {lastDailyUpdate} (Tech For Palestine)”.
+
+────────────────────────────────────────
+2 GAME-LOOP ENHANCEMENTS
+────────────────────────────────────────
+Denial Counter stages (based on *virtualCounter / fatalityTotal*)  
+  0 – 10 % stage 1 — default black UI  
+10 – 30 % stage 2 — faint red edge-glow around button  
+30 – 60 % stage 3 — low-volume CRT-flicker sound + background darkens 10 %  
+60 – 90 % stage 4 — button hairline cracks + small tremor animation  
+≥ 90 %   stage 5 — siren beep every click; toast colour turns blood-red  
+≥ 100 %  revealGenocide() (existing logic)
+
+Implementation hints  
+• Keep all animations within `prefers-reduced-motion` rules (fade only).  
+• Sound effects via `<audio>` tagged files shipped in `/public/audio/`.
+
+────────────────────────────────────────
+3 GEMINI QUIP GENERATOR
+────────────────────────────────────────
+• Create serverless route `/api/quip` (Node 18):  
+```js
+import { GoogleGenerativeAI }  from "@google/generative-ai";
+
+export default async function handler(req, res) {
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+  const prompt = `
+    Write 5 short, dark-comedy one-liners (≤80 chars each, no slurs) that
+    mock a bureaucracy trying to pretend mass civilian death isn’t genocide.
+    Format as a JSON array of strings.`;
+  try {
+    const { text } = await model.generateContent(prompt);
+    res.json(JSON.parse(text));
+  } catch (e) {
+    res.status(503).json({ error: "fallback" });
+  }
+}
