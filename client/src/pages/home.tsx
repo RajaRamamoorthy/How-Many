@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import ContentWarningModal from "@/components/ContentWarningModal";
-import MainInterface from "@/components/MainInterface-v2";
-import GenocideReveal from "@/components/GenocideReveal-v2";
+import MainInterface from "@/components/MainInterface";
+import GenocideReveal from "@/components/GenocideReveal";
 import FactPanel from "@/components/FactPanel";
 import { useCasualtyData } from "@/hooks/use-casualty-data";
 import { useGameState } from "@/hooks/use-game-state";
