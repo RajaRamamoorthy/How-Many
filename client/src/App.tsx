@@ -12,10 +12,15 @@ const queryClient = new QueryClient({
   },
 });
 
+// Force re-render with timestamp
+const APP_VERSION = Date.now();
+
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Home />
-    </QueryClientProvider>
+    <div key={APP_VERSION}>
+      <QueryClientProvider client={queryClient}>
+        <Home />
+      </QueryClientProvider>
+    </div>
   );
 }
