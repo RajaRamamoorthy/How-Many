@@ -211,25 +211,37 @@ export default function MainInterface({
             <div className="text-center">
               <div className="text-sm text-corporate-600 mb-2">Current Assessment Level</div>
               <div 
-                key={`counter-${counter}`}
+                key={`counter-${counter}-${Date.now()}`}
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
                 style={{ 
-                  fontSize: '3.75rem',
-                  fontFamily: 'monospace',
-                  fontWeight: 'bold',
+                  fontSize: '4rem',
+                  fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace',
+                  fontWeight: '900',
                   marginBottom: '1rem',
-                  color: counter < 5 ? '#1f2937' : counter < 15 ? '#eab308' : counter < 30 ? '#f97316' : counter < 50 ? '#ef4444' : '#b91c1c',
-                  textShadow: counter >= 5 ? `0 0 ${Math.min(20, 8 + counter)}px currentColor` : 'none',
-                  transition: 'all 0.5s ease-in-out',
-                  transform: counter >= 5 ? `scale(${1 + counter * 0.01})` : 'scale(1)',
-                  filter: counter >= 15 ? 'brightness(1.2)' : 'brightness(1)'
+                  color: counter === 0 ? '#6b7280' : 
+                         counter < 3 ? '#ef4444' : 
+                         counter < 6 ? '#f97316' : 
+                         counter < 10 ? '#eab308' : 
+                         '#059669',
+                  textShadow: counter > 0 ? `0 0 ${10 + counter * 2}px currentColor, 0 0 ${20 + counter * 3}px currentColor` : 'none',
+                  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  transform: counter > 0 ? `scale(${1 + counter * 0.02}) rotate(${counter * 0.5}deg)` : 'scale(1)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em'
                 }}
               >
                 {counter.toLocaleString()}
               </div>
               <div className="text-xs text-corporate-400 mb-2">
-                Clicks: {counter} | Color Stage: {counter < 10 ? 'Gray' : counter < 25 ? 'Yellow' : counter < 50 ? 'Orange' : counter < 75 ? 'Dark Orange' : 'Red'}
+                Clicks: {counter} | Expected Color: {counter < 5 ? '#1f2937 (Gray)' : counter < 15 ? '#eab308 (Yellow)' : counter < 30 ? '#f97316 (Orange)' : counter < 50 ? '#ef4444 (Red)' : '#b91c1c (Dark Red)'}
+              </div>
+              <div className="mb-2 space-x-2">
+                <div style={{ color: '#1f2937', display: 'inline-block', fontWeight: 'bold' }}>Gray</div>
+                <div style={{ color: '#eab308', display: 'inline-block', fontWeight: 'bold' }}>Yellow</div>
+                <div style={{ color: '#f97316', display: 'inline-block', fontWeight: 'bold' }}>Orange</div>
+                <div style={{ color: '#ef4444', display: 'inline-block', fontWeight: 'bold' }}>Red</div>
+                <div style={{ color: '#b91c1c', display: 'inline-block', fontWeight: 'bold' }}>Dark Red</div>
               </div>
               <div className="text-sm text-corporate-500">incidents processed</div>
             </div>
