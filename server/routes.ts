@@ -111,12 +111,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching casualty data:", error);
       
-      // Try to return cached data
+      // Try to return cached data first
       const cachedData = await storage.getTechForPalestineData();
       if (cachedData) {
         const totalCasualties = cachedData.gazaKilledTotal + cachedData.westBankKilledTotal;
         
-        res.status(202).json({
+        res.status(200).json({
           gaza: {
             killed: {
               total: cachedData.gazaKilledTotal,

@@ -70,3 +70,26 @@ export type RevealEvent = typeof revealEvents.$inferSelect;
 export type InsertRevealEvent = z.infer<typeof insertRevealEventSchema>;
 export type SatiricalMessage = typeof satiricalMessages.$inferSelect;
 export type InsertSatiricalMessage = z.infer<typeof insertSatiricalMessageSchema>;
+
+// Frontend interface for casualty data
+export interface CasualtyData {
+  gaza: {
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
+  };
+  westBank: {
+    killed: {
+      total: number;
+    };
+  };
+  totalCasualties: number;
+  childCasualties: number;
+  lastUpdated: Date;
+  source: string;
+}
