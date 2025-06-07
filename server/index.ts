@@ -4,14 +4,20 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
-// Security headers
+// Security headers - Development-friendly
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';");
+  
+  // Relaxed CSP for development with Vite
+  if (process.env.NODE_ENV === 'development') {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://replit.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' ws: wss: https: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self';");
+  } else {
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';");
+  }
   next();
 });
 
