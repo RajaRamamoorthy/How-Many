@@ -15,13 +15,25 @@ export default function Home() {
   const [showGenocide, setShowGenocide] = useState(false);
   const [showFactPanel, setShowFactPanel] = useState(false);
   
+  // Add explicit error boundary
+  const [queryError, setQueryError] = useState<string | null>(null);
+  
   const { data: casualtyData, isLoading, error, isError, failureCount } = useCasualtyData();
   
-  // Debug logging
-  console.log("Query state:", { isLoading, isError, error: error?.message, failureCount, hasData: !!casualtyData });
+  // Debug logging with more detail
+  console.log("Component render - Query state:", { 
+    isLoading, 
+    isError, 
+    error: error?.message, 
+    failureCount, 
+    hasData: !!casualtyData,
+    dataKeys: casualtyData ? Object.keys(casualtyData) : null
+  });
   
-  if (error) {
+  // Check for query errors
+  if (error && !queryError) {
     console.error("Query error details:", error);
+    setQueryError(error.message || "Unknown error");
   }
   const { 
     counter, 
