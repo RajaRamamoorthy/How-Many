@@ -1,7 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Router, Route } from 'wouter';
-import Home from '@/pages/home';
-import NotFound from '@/pages/not-found';
+import Home from './pages/home';
 import './lib/i18n';
 
 const queryClient = new QueryClient({
@@ -17,10 +15,7 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router>
-        <Route path="/" component={Home} />
-        <Route component={NotFound} />
-      </Router>
+      <Home />
     </QueryClientProvider>
   );
 }
