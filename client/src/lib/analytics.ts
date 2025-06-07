@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-// Initialize Google Analytics with performance optimizations
+// Initialize Google Analytics
 export const initGA = () => {
   const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
@@ -15,36 +15,21 @@ export const initGA = () => {
     return;
   }
 
-  // Defer analytics loading using requestIdleCallback for better performance
-  const loadAnalytics = () => {
-    // Add Google Analytics script to the head
-    const script1 = document.createElement('script');
-    script1.async = true;
-    script1.defer = true;
-    script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-    document.head.appendChild(script1);
+  // Add Google Analytics script to the head
+  const script1 = document.createElement('script');
+  script1.async = true;
+  script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  document.head.appendChild(script1);
 
-    // Initialize gtag
-    const script2 = document.createElement('script');
-    script2.innerHTML = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${measurementId}', {
-        transport_type: 'beacon',
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false
-      });
-    `;
-    document.head.appendChild(script2);
-  };
-
-  // Use requestIdleCallback for non-blocking initialization
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(loadAnalytics, { timeout: 2000 });
-  } else {
-    setTimeout(loadAnalytics, 1000);
-  }
+  // Initialize gtag
+  const script2 = document.createElement('script');
+  script2.innerHTML = `
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${measurementId}');
+  `;
+  document.head.appendChild(script2);
 };
 
 // Track page views - useful for single-page applications

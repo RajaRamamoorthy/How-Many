@@ -21,9 +21,9 @@ const resources = {
       denialConsole: {
         title: "ACCEPTABLE LOSSES LEDGER",
         subtitle: "Genocide threshold disputed",
-        counter: "INCIDENTS REVIEWED",
+        counter: "LIVES RECLASSIFIED",
         progress: "Progress: {{percent}}%",
-        livesFormat: "{{dismissed}} / {{total}} deaths deemed tolerable ({{percent}}%)",
+        livesFormat: "{{dismissed}} / {{total}} marked \"acceptable\" ({{percent}}%)",
         buttons: {
           stillNot: "RECLASSIFY ANOTHER",
           keepDismissing: "Keep Dismissing", 
@@ -348,7 +348,6 @@ i18n
     resources,
     fallbackLng: 'en',
     debug: false,
-
     
     interpolation: {
       escapeValue: false,
@@ -356,7 +355,7 @@ i18n
     
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: [],
+      caches: ['localStorage'],
     },
   });
 

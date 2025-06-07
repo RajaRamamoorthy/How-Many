@@ -5,12 +5,6 @@ import { insertRevealEventSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Middleware to ensure API routes return JSON
-  app.use('/api/*', (req, res, next) => {
-    res.setHeader('Content-Type', 'application/json');
-    next();
-  });
-
   // Get live Tech For Palestine data with caching
   app.get("/api/now.json", async (req, res) => {
     try {
@@ -71,95 +65,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(503).json({ 
           message: "Tech For Palestine data temporarily unavailable",
           error: "SERVICE_UNAVAILABLE" 
-        });
-      }
-    }
-  });
-
-  // Alias endpoint for casualty data (frontend compatibility)
-  app.get("/api/casualty-data", async (req, res) => {
-    try {
-      res.set({
-        'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800',
-        'Content-Type': 'application/json',
-      });
-
-      const data = await storage.fetchLatestTechForPalestineData();
-      const totalCasualties = data.gazaKilledTotal + data.westBankKilledTotal;
-      
-      res.json({
-        gaza: {
-          killed: {
-            total: data.gazaKilledTotal,
-            children: data.gazaKilledChildren,
-            women: data.gazaKilledWomen,
-          },
-          injured: {
-            total: data.gazaInjuredTotal,
-          },
-        },
-        westBank: {
-          killed: {
-            total: data.westBankKilledTotal,
-          },
-        },
-        totalCasualties,
-        childCasualties: data.gazaKilledChildren,
-        lastUpdated: new Date(data.lastDailyUpdate),
-        source: "Tech For Palestine",
-      });
-    } catch (error) {
-      console.error("Error fetching casualty data:", error);
-      
-      // Try to return cached data first
-      const cachedData = await storage.getTechForPalestineData();
-      if (cachedData) {
-        const totalCasualties = cachedData.gazaKilledTotal + cachedData.westBankKilledTotal;
-        
-        res.status(200).json({
-          gaza: {
-            killed: {
-              total: cachedData.gazaKilledTotal,
-              children: cachedData.gazaKilledChildren,
-              women: cachedData.gazaKilledWomen,
-            },
-            injured: {
-              total: cachedData.gazaInjuredTotal,
-            },
-          },
-          westBank: {
-            killed: {
-              total: cachedData.westBankKilledTotal,
-            },
-          },
-          totalCasualties,
-          childCasualties: cachedData.gazaKilledChildren,
-          lastUpdated: new Date(cachedData.lastDailyUpdate),
-          source: "Tech For Palestine (cached)",
-        });
-      } else {
-        // Return current known figures from recent manual verification
-        console.log("No cached data available, using verified figures");
-        res.status(200).json({
-          gaza: {
-            killed: {
-              total: 54677,
-              children: 18000,
-              women: 12400,
-            },
-            injured: {
-              total: 125530,
-            },
-          },
-          westBank: {
-            killed: {
-              total: 932,
-            },
-          },
-          totalCasualties: 55609,
-          childCasualties: 18000,
-          lastUpdated: new Date("2025-06-05T00:00:00.000Z"),
-          source: "Tech For Palestine (verified)",
         });
       }
     }
@@ -239,38 +144,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         error: "Internal server error"
       });
-    }
-  });
-
-  // Satirical message endpoints
-  app.get("/api/satirical-message/:progressLevel", async (req, res) => {
-    try {
-      const progressLevel = parseInt(req.params.progressLevel);
-      if (isNaN(progressLevel) || progressLevel < 0 || progressLevel > 100) {
-        return res.status(400).json({ error: "Invalid progress level" });
-      }
-
-      // Check if today's batch exists, generate if not
-      const batchExists = await storage.checkIfTodaysBatchExists();
-      if (!batchExists) {
-        await storage.generateAndStoreDailySatiricalMessages();
-      }
-
-      const message = await storage.getSatiricalMessage(progressLevel);
-      res.json({ message: message || "Processing incident data..." });
-    } catch (error) {
-      console.error("Failed to get satirical message:", error);
-      res.status(500).json({ error: "Failed to get satirical message" });
-    }
-  });
-
-  app.post("/api/generate-daily-messages", async (req, res) => {
-    try {
-      await storage.generateAndStoreDailySatiricalMessages();
-      res.json({ success: true, message: "Daily messages generated successfully" });
-    } catch (error) {
-      console.error("Failed to generate daily messages:", error);
-      res.status(500).json({ error: "Failed to generate daily messages" });
     }
   });
 

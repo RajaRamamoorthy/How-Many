@@ -1,6 +1,6 @@
-# How Many More? - Gaza Genocide Awareness Application
+# HOW MANY MORE? - Gaza Genocide Classification Tool
 
-A powerful Progressive Web App addressing humanitarian crisis through interactive, empathetic design, leveraging AI-driven content and real-time data visualization to educate and engage users about the situation in Gaza.
+A satirical Progressive Web App that challenges users to "reclassify mass killing as acceptable losses" through dark comedy clicker mechanics, powered by authentic live data from Tech For Palestine.
 
 ## Overview
 
@@ -49,35 +49,30 @@ Tech For Palestine maintains comprehensive, verified datasets on the humanitaria
 - **Analytics Integration**: Google Analytics 4 event tracking for user engagement
 - **Internationalization**: Multi-language support (English, Arabic, Spanish, French)
 
-## Technology Stack
+## Technical Implementation
 
 ### Frontend
 - **React 18** with TypeScript
-- **Tailwind CSS** with Shadcn/ui components
-- **Wouter** for client-side routing
-- **React Query** for data fetching and state management
-- **i18next** for internationalization
-- **Progressive Web App** with service worker support
-- **Google Analytics 4** for user behavior insights
+- **TanStack Query** for data fetching and caching
+- **Tailwind CSS** with responsive design and dark theme support
+- **Google Analytics 4** integration with comprehensive event tracking
+- **Internationalization** support for multiple languages
+- **Progressive Web App** features and accessibility compliance
+- **Gemini AI Integration** for dynamic satirical content generation
 
 ### Backend
-- **Express.js** server with TypeScript
-- **PostgreSQL** database with Drizzle ORM
-- **Google Generative AI** (Gemini) integration
-- **Tech For Palestine API** data source integration
-- **Comprehensive security** headers and input validation
+- **Express.js** server with TypeScript and comprehensive security headers
+- **Live API Integration** with Tech For Palestine endpoints
+- **Input Validation** and sanitization for all user data
+- **Rate Limiting** and IP-based request filtering
+- **Content Security Policy** implementation
+- **Error Handling** with structured logging and fallback mechanisms
 
-### Database Architecture
-- **Message Caching**: AI-generated satirical content stored daily
-- **Analytics Storage**: User interaction data for insights
-- **Data Persistence**: Casualty statistics and infrastructure damage cache
-- **Performance Optimization**: Indexed queries and efficient data retrieval
-
-### AI Integration
-- **Daily Batch Generation**: Gemini AI creates contextual satirical messages
-- **Progressive Intensity**: Messages adapt to user progress with increasing darkness
-- **Database Caching**: 99% reduction in real-time API calls
-- **Fallback System**: Static messages ensure reliability during API limitations
+### Data Flow
+1. Backend fetches from Tech For Palestine APIs every 10 minutes
+2. Data is cached and served to frontend via REST endpoints
+3. Frontend displays live statistics with automatic updates
+4. User interactions are logged for analytics (session-based)
 
 ## API Endpoints
 
@@ -112,17 +107,8 @@ npm run dev
 The application will be available at `http://localhost:5000`
 
 ### Environment Variables
-```env
-DATABASE_URL=postgresql://username:password@host:port/database
-VITE_GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-**Required:**
-- `DATABASE_URL` - PostgreSQL connection string for message caching and analytics
-- `VITE_GEMINI_API_KEY` - Google Gemini API key for AI-generated satirical content
-
-**Optional:**
 - `VITE_GA_MEASUREMENT_ID` - Google Analytics 4 Measurement ID for user analytics
+- `GEMINI_API_KEY` - Google Gemini API key for AI-generated satirical content
 
 Tech For Palestine endpoints are publicly accessible and require no authentication.
 
