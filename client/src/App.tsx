@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
-import LanguageSelector from './components/LanguageSelector';
 import { initGA, trackMainCTA, trackDenialClick, trackContentWarning, trackRevelation, trackTooltipInteraction, trackShareButton } from './lib/analytics';
+
+// Lazy load non-critical components
+const LanguageSelector = lazy(() => import('./components/LanguageSelector'));
 
 interface TechForPalestineData {
   gaza: {
@@ -506,7 +508,9 @@ function GenocideGauge() {
               right: '0',
               zIndex: 10
             }}>
-              <LanguageSelector />
+              <Suspense fallback={<div style={{ width: '40px', height: '32px' }}></div>}>
+                <LanguageSelector />
+              </Suspense>
             </div>
           </div>
         </header>
