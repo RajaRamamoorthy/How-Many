@@ -233,31 +233,20 @@ export default function MainInterface({
               >
                 {counter.toLocaleString()}
               </div>
-              <div className="text-xs text-corporate-400 mb-2">
-                Clicks: {counter} | Expected Color: {counter < 5 ? '#1f2937 (Gray)' : counter < 15 ? '#eab308 (Yellow)' : counter < 30 ? '#f97316 (Orange)' : counter < 50 ? '#ef4444 (Red)' : '#b91c1c (Dark Red)'}
-              </div>
-              <div className="mb-2 space-x-2">
-                <div style={{ color: '#1f2937', display: 'inline-block', fontWeight: 'bold' }}>Gray</div>
-                <div style={{ color: '#eab308', display: 'inline-block', fontWeight: 'bold' }}>Yellow</div>
-                <div style={{ color: '#f97316', display: 'inline-block', fontWeight: 'bold' }}>Orange</div>
-                <div style={{ color: '#ef4444', display: 'inline-block', fontWeight: 'bold' }}>Red</div>
-                <div style={{ color: '#b91c1c', display: 'inline-block', fontWeight: 'bold' }}>Dark Red</div>
-              </div>
+
               <div className="text-sm text-corporate-500">incidents processed</div>
             </div>
 
             {/* Classification Button */}
-            <div className="text-center">
+            <div className="text-center mb-4">
               <Button
                 onClick={handleIncrement}
                 disabled={isLocked}
-                size="lg"
-                className={`px-8 py-6 text-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg ${
+                className={`px-8 py-4 text-lg font-bold rounded-lg border-2 transition-all duration-300 transform hover:scale-105 ${
                   isLocked 
-                    ? 'opacity-50 cursor-not-allowed animate-none' 
-                    : progress > 0.9 ? 'animate-pulse' : ''
-                }`}
-                style={buttonStyle}
+                    ? 'bg-gray-400 text-gray-700 border-gray-500 cursor-not-allowed opacity-50' 
+                    : 'bg-gradient-to-r from-corporate-600 to-corporate-700 hover:from-corporate-700 hover:to-corporate-800 text-white border-corporate-800 shadow-lg hover:shadow-xl'
+                } ${progress > 0.9 ? 'animate-pulse' : ''}`}
               >
                 {isLocked ? (
                   <>
@@ -273,6 +262,15 @@ export default function MainInterface({
               </Button>
             </div>
 
+            {/* Satirical Message - Positioned closer to button */}
+            {satiricalMessage && (
+              <div className="text-center mb-4">
+                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 mx-auto max-w-md">
+                  <p className="text-sm text-yellow-800 italic">{satiricalMessage}</p>
+                </div>
+              </div>
+            )}
+
             {/* Progress Bar */}
             <div className="space-y-2">
               <Progress 
@@ -280,9 +278,6 @@ export default function MainInterface({
                 className="h-2"
                 aria-label={`Progress: ${progress.toFixed(1)}%`}
               />
-              <div className="text-xs text-corporate-500 text-center">
-                Assessment Progress: {progress.toFixed(1)}%
-              </div>
             </div>
 
             {/* Status Messages */}
