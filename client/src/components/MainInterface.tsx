@@ -212,8 +212,14 @@ export default function MainInterface({
                 className={`text-6xl font-mono font-bold mb-4 transition-all duration-500 ${getCounterColor(progress)} ${getCounterGlow(progress)}`}
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
+                style={{ 
+                  filter: progress >= 20 ? `drop-shadow(0 0 ${8 + (progress/10)}px rgba(217,119,6,${0.3 + progress/200}))` : 'none'
+                }}
               >
                 {counter.toLocaleString()}
+              </div>
+              <div className="text-xs text-corporate-400 mb-2">
+                Progress: {progress.toFixed(1)}% | Color: {getCounterColor(progress)}
               </div>
               <div className="text-sm text-corporate-500">incidents processed</div>
             </div>
