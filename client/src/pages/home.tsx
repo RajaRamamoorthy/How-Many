@@ -36,23 +36,35 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Direct fetch approach
+  // Direct fetch approach with production fallback
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch("/api/casualty-data");
+        console.log("Fetching casualty data...");
+        
+        const response = await fetch("/api/casualty-data", {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        console.log("Fetch response:", response.status, response.statusText);
         
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
         
         const data = await response.json();
+        console.log("Data received:", data);
         setCasualtyData(data);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch data");
+        const errorMsg = err instanceof Error ? err.message : "Failed to fetch data";
         console.error("Data fetch error:", err);
+        setError(errorMsg);
       } finally {
         setIsLoading(false);
       }
