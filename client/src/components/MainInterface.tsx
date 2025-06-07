@@ -237,16 +237,25 @@ export default function MainInterface({
               <div className="text-sm text-corporate-500">incidents processed</div>
             </div>
 
-            {/* Classification Button */}
+            {/* Enhanced Classification Button - Force Update */}
             <div className="text-center mb-4">
               <Button
                 onClick={handleIncrement}
                 disabled={isLocked}
-                className={`px-8 py-4 text-lg font-bold rounded-lg border-2 transition-all duration-300 transform hover:scale-105 ${
-                  isLocked 
-                    ? 'bg-gray-400 text-gray-700 border-gray-500 cursor-not-allowed opacity-50' 
-                    : 'bg-gradient-to-r from-corporate-600 to-corporate-700 hover:from-corporate-700 hover:to-corporate-800 text-white border-corporate-800 shadow-lg hover:shadow-xl'
-                } ${progress > 0.9 ? 'animate-pulse' : ''}`}
+                style={{
+                  background: isLocked ? '#9ca3af' : 'linear-gradient(to right, #374151, #1f2937)',
+                  color: isLocked ? '#4b5563' : '#ffffff',
+                  border: isLocked ? '2px solid #6b7280' : '2px solid #111827',
+                  padding: '1rem 2rem',
+                  fontSize: '1.125rem',
+                  fontWeight: 'bold',
+                  borderRadius: '0.5rem',
+                  boxShadow: isLocked ? 'none' : '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                  transition: 'all 0.3s ease',
+                  cursor: isLocked ? 'not-allowed' : 'pointer',
+                  opacity: isLocked ? 0.5 : 1
+                }}
+                className={`transition-transform duration-300 hover:scale-105 ${progress > 0.9 ? 'animate-pulse' : ''}`}
               >
                 {isLocked ? (
                   <>
@@ -264,15 +273,40 @@ export default function MainInterface({
 
             {/* Satirical Message - Positioned closer to button */}
             {satiricalMessage && (
-              <div className="text-center mb-4">
-                <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 mx-auto max-w-md">
-                  <p className="text-sm text-yellow-800 italic">{satiricalMessage}</p>
+              <div 
+                key={`satirical-${counter}`}
+                style={{
+                  textAlign: 'center',
+                  marginBottom: '1rem',
+                  padding: '0 1rem'
+                }}
+              >
+                <div 
+                  style={{
+                    backgroundColor: '#fefce8',
+                    borderLeft: '4px solid #facc15',
+                    padding: '0.75rem',
+                    margin: '0 auto',
+                    maxWidth: '28rem',
+                    borderRadius: '0.375rem',
+                    boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1)'
+                  }}
+                >
+                  <p style={{ 
+                    fontSize: '0.875rem', 
+                    color: '#a16207', 
+                    fontStyle: 'italic',
+                    margin: 0,
+                    lineHeight: '1.25'
+                  }}>
+                    {satiricalMessage}
+                  </p>
                 </div>
               </div>
             )}
 
-            {/* Progress Bar */}
-            <div className="space-y-2">
+            {/* Progress Bar - No percentage text */}
+            <div style={{ marginBottom: '1rem' }}>
               <Progress 
                 value={progress} 
                 className="h-2"

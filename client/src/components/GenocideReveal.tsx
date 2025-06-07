@@ -7,9 +7,35 @@ interface GenocideRevealProps {
 
 export default function GenocideReveal({ onShowFactPanel }: GenocideRevealProps) {
   return (
-    <div className="fixed inset-0 bg-blood-900 flex items-start justify-center z-50 p-2 pt-8 overflow-auto">
-      <div className="text-center max-w-2xl w-full">
-        <div className="text-5xl md:text-6xl font-bold text-white mb-3 animate-pulse text-shadow-genocide">
+    <div 
+      key="genocide-reveal-v2"
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        backgroundColor: '#7f1d1d',
+        display: 'flex',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        zIndex: 50,
+        padding: '1rem 0.5rem',
+        paddingTop: '2rem',
+        overflow: 'auto'
+      }}
+    >
+      <div style={{ textAlign: 'center', maxWidth: '32rem', width: '100%' }}>
+        <div 
+          style={{
+            fontSize: '3rem',
+            fontWeight: 'bold',
+            color: 'white',
+            marginBottom: '1rem',
+            animation: 'pulse 2s infinite',
+            textShadow: '0 0 20px rgba(255,255,255,0.5)'
+          }}
+        >
           IT *IS* GENOCIDE
         </div>
         
