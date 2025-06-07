@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import ContentWarningModal from "@/components/ContentWarningModal";
 import MainInterface from "@/components/MainInterface";
+
+// Force component refresh with timestamp
+const COMPONENT_VERSION = Date.now();
 import GenocideReveal from "@/components/GenocideReveal";
 import FactPanel from "@/components/FactPanel";
 import { useCasualtyData } from "@/hooks/use-casualty-data";
@@ -105,6 +108,7 @@ export default function Home() {
 
       {showInterface && casualtyData && (
         <MainInterface
+          key={COMPONENT_VERSION}
           casualtyData={casualtyData}
           counter={counter}
           onIncrement={incrementCounter}
