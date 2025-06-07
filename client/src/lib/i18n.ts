@@ -21,9 +21,9 @@ const resources = {
       denialConsole: {
         title: "ACCEPTABLE LOSSES LEDGER",
         subtitle: "Genocide threshold disputed",
-        counter: "LIVES RECLASSIFIED",
+        counter: "INCIDENTS REVIEWED",
         progress: "Progress: {{percent}}%",
-        livesFormat: "{{dismissed}} / {{total}} marked \"acceptable\" ({{percent}}%)",
+        livesFormat: "{{dismissed}} / {{total}} deaths deemed tolerable ({{percent}}%)",
         buttons: {
           stillNot: "RECLASSIFY ANOTHER",
           keepDismissing: "Keep Dismissing", 
