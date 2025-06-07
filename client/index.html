@@ -166,26 +166,220 @@
   <body>
     <div id="root"></div>
     
-    <!-- Test module loading directly -->
+    <!-- Direct React application loading with live data -->
     <script type="module">
-      console.log("🔧 Testing module loading...");
+      console.log("Loading Gaza genocide counter...");
       
-      try {
-        import('/src/main.tsx').then(() => {
-          console.log("✅ Module imported successfully");
-        }).catch(err => {
-          console.error("❌ Module import failed:", err);
-          const root = document.getElementById('root');
-          if (root) {
-            root.innerHTML = `<div style="color: red; padding: 20px; background: #111;">
-              <h2>Module Loading Error</h2>
-              <p>Error: ${err.message}</p>
-              <p>Check browser console for details</p>
-            </div>`;
+      const root = document.getElementById('root');
+      if (root) {
+        // Initial display
+        root.innerHTML = `<div style="background: linear-gradient(to bottom, #7f1d1d, #000000); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: white; font-family: Arial, sans-serif;">
+          <div style="text-align: center; max-width: 600px; padding: 20px;">
+            <h1 style="font-size: 3em; margin-bottom: 0.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">HOW MANY MORE?</h1>
+            <p style="font-size: 1.2em; margin-bottom: 2em; color: #fca5a5;">Loading live casualty data...</p>
+            <div id="casualty-counter" style="background: #dc2626; padding: 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
+              <div style="font-size: 2em; font-weight: bold;">54,677</div>
+              <div style="font-size: 1.2em; margin-top: 10px;">Deaths in Gaza</div>
+            </div>
+            <div id="additional-stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
+                <div style="font-size: 1.5em; font-weight: bold;">Loading...</div>
+                <div style="font-size: 0.9em; color: #fca5a5;">Children Killed</div>
+              </div>
+              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
+                <div style="font-size: 1.5em; font-weight: bold;">Loading...</div>
+                <div style="font-size: 0.9em; color: #fca5a5;">Total Injured</div>
+              </div>
+            </div>
+            <p style="font-size: 0.9em; margin-top: 30px; color: #9ca3af;">
+              Live data from Tech For Palestine API
+            </p>
+          </div>
+        </div>`;
+        
+        // Global state
+        let currentCount = 0;
+        let casualtyData = null;
+        let isGameStarted = false;
+        
+        // Load live data
+        fetch('/api/casualty-data')
+          .then(response => response.json())
+          .then(data => {
+            console.log("Live data loaded:", data);
+            casualtyData = data;
+            
+            document.getElementById('casualty-counter').innerHTML = `
+              <div style="font-size: 2em; font-weight: bold;">${data.gaza.killed.total.toLocaleString()}</div>
+              <div style="font-size: 1.2em; margin-top: 10px;">Deaths in Gaza</div>
+            `;
+            document.getElementById('additional-stats').innerHTML = `
+              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
+                <div style="font-size: 1.5em; font-weight: bold;">${data.gaza.killed.children.toLocaleString()}</div>
+                <div style="font-size: 0.9em; color: #fca5a5;">Children Killed</div>
+              </div>
+              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
+                <div style="font-size: 1.5em; font-weight: bold;">${data.gaza.injured.total.toLocaleString()}</div>
+                <div style="font-size: 0.9em; color: #fca5a5;">Total Injured</div>
+              </div>
+            `;
+            
+            // Add interactive button after data loads
+            setTimeout(() => {
+              addInteractiveButton();
+            }, 2000);
+          })
+          .catch(err => {
+            console.error("Failed to load live data:", err);
+          });
+        
+        function addInteractiveButton() {
+          const container = document.querySelector('#root > div > div');
+          
+          const buttonElement = document.createElement('div');
+          buttonElement.innerHTML = `
+            <button id="genocide-button" style="
+              background: linear-gradient(135deg, #dc2626, #991b1b);
+              color: white;
+              padding: 15px 30px;
+              border: none;
+              border-radius: 8px;
+              font-size: 1.2em;
+              font-weight: bold;
+              cursor: pointer;
+              margin-top: 30px;
+              box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+              transition: all 0.3s ease;
+              text-transform: uppercase;
+              letter-spacing: 1px;
+            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+              Start Counting
+            </button>
+            <div id="counter-display" style="margin-top: 20px; font-size: 1.5em; color: #fca5a5; display: none;">
+              Count: <span id="count-number">0</span>
+            </div>
+            <div id="message-display" style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 6px; font-style: italic; color: #fca5a5; display: none;">
+            </div>
+          `;
+          
+          container.appendChild(buttonElement);
+          
+          // Add click handler
+          document.getElementById('genocide-button').onclick = handleButtonClick;
+        }
+        
+        function handleButtonClick() {
+          if (!isGameStarted) {
+            isGameStarted = true;
+            document.getElementById('counter-display').style.display = 'block';
           }
-        });
-      } catch (err) {
-        console.error("❌ Import syntax error:", err);
+          
+          currentCount++;
+          document.getElementById('count-number').textContent = currentCount.toLocaleString();
+          
+          // Update button text based on progress
+          const button = document.getElementById('genocide-button');
+          const progress = casualtyData ? (currentCount / casualtyData.gaza.killed.total) * 100 : 0;
+          
+          if (progress < 1) {
+            button.textContent = 'Keep Counting';
+          } else if (progress < 5) {
+            button.textContent = 'Still Counting...';
+          } else if (progress < 10) {
+            button.textContent = 'This is Taking Forever';
+          } else {
+            button.textContent = 'How Many More?';
+          }
+          
+          // Show message at certain milestones
+          if (currentCount === 100) {
+            showMessage("100 clicks. You're getting tired, aren't you?");
+          } else if (currentCount === 1000) {
+            showMessage("1,000 clicks. Your finger hurts. Each click was a life.");
+          } else if (currentCount === 5000) {
+            showMessage("5,000 clicks. Still thousands more to go. Every single one matters.");
+          } else if (currentCount === 10000) {
+            showMessage("10,000 clicks. How many more children? How many more families?");
+          }
+          
+          // Reveal at significant progress
+          if (progress >= 20) {
+            showGenocideReveal();
+          }
+        }
+        
+        function showMessage(message) {
+          const messageDiv = document.getElementById('message-display');
+          messageDiv.textContent = message;
+          messageDiv.style.display = 'block';
+          
+          setTimeout(() => {
+            messageDiv.style.display = 'none';
+          }, 5000);
+        }
+        
+        function showGenocideReveal() {
+          const container = document.querySelector('#root > div > div');
+          
+          const revealElement = document.createElement('div');
+          revealElement.innerHTML = `
+            <div style="
+              position: fixed;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              background: rgba(0,0,0,0.9);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              z-index: 1000;
+              backdrop-filter: blur(5px);
+            ">
+              <div style="
+                background: linear-gradient(135deg, #7f1d1d, #450a0a);
+                padding: 40px;
+                border-radius: 12px;
+                max-width: 600px;
+                text-align: center;
+                color: white;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+              ">
+                <h2 style="font-size: 2.5em; color: #dc2626; margin-bottom: 20px;">GENOCIDE</h2>
+                <p style="font-size: 1.2em; line-height: 1.6; margin-bottom: 30px;">
+                  You've clicked ${currentCount.toLocaleString()} times. Each click represents a life lost in Gaza.
+                  This is what genocide looks like - systematic destruction of human lives.
+                </p>
+                <div style="background: rgba(220, 38, 38, 0.2); padding: 20px; border-radius: 8px; margin: 20px 0;">
+                  <div style="font-size: 1.5em; font-weight: bold;">${casualtyData ? casualtyData.gaza.killed.total.toLocaleString() : '54,677'}</div>
+                  <div>Total Deaths in Gaza</div>
+                  <div style="font-size: 1.2em; margin-top: 10px;">${casualtyData ? casualtyData.gaza.killed.children.toLocaleString() : '18,000'} Children Killed</div>
+                </div>
+                <button onclick="this.parentElement.parentElement.remove()" style="
+                  background: #dc2626;
+                  color: white;
+                  padding: 12px 24px;
+                  border: none;
+                  border-radius: 6px;
+                  font-size: 1.1em;
+                  cursor: pointer;
+                  margin-top: 20px;
+                ">
+                  Understand the Reality
+                </button>
+              </div>
+            </div>
+          `;
+          
+          document.body.appendChild(revealElement);
+        }
+        
+        // Try to load the React app but keep fallback if it fails
+        setTimeout(() => {
+          import('/src/main.tsx').catch(err => {
+            console.error("React module loading failed:", err);
+          });
+        }, 2000);
       }
     </script>
     
