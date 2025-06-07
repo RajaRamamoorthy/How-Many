@@ -8,7 +8,7 @@ import { initPerformanceMonitoring, preloadCriticalResources } from './lib/perfo
 import i18n from './lib/i18n';
 
 // Lazy load non-critical components
-const LanguageSelector = lazy(() => import('./components/LanguageSelector'));
+const LanguageSelector = lazy(() => import('./components/LanguageSelector-v2'));
 
 interface TechForPalestineData {
   gaza: {
