@@ -1,40 +1,65 @@
 import { useState, useEffect } from "react";
 import ContentWarningModal from "@/components/ContentWarningModal";
 import MainInterface from "@/components/MainInterface";
-
-// Force component refresh with timestamp
-const COMPONENT_VERSION = Date.now();
 import GenocideReveal from "@/components/GenocideReveal";
 import FactPanel from "@/components/FactPanel";
-import { useCasualtyData, type CasualtyData } from "@/hooks/use-casualty-data";
 import { useGameState } from "@/hooks/use-game-state";
+
+interface CasualtyData {
+  gaza: {
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
+  };
+  westBank: {
+    killed: {
+      total: number;
+    };
+  };
+  totalCasualties: number;
+  childCasualties: number;
+  lastUpdated: Date;
+  source: string;
+}
 
 export default function Home() {
   const [showWarning, setShowWarning] = useState(true);
   const [showInterface, setShowInterface] = useState(false);
   const [showGenocide, setShowGenocide] = useState(false);
   const [showFactPanel, setShowFactPanel] = useState(false);
-  
-  // Add explicit error boundary
-  const [queryError, setQueryError] = useState<string | null>(null);
-  
-  const { data: casualtyData, isLoading, error, isError, failureCount } = useCasualtyData();
-  
-  // Debug logging with more detail
-  console.log("Component render - Query state:", { 
-    isLoading, 
-    isError, 
-    error: error?.message, 
-    failureCount, 
-    hasData: !!casualtyData,
-    dataKeys: casualtyData ? Object.keys(casualtyData) : null
-  });
-  
-  // Check for query errors
-  if (error && !queryError) {
-    console.error("Query error details:", error);
-    setQueryError(error.message || "Unknown error");
-  }
+  const [casualtyData, setCasualtyData] = useState<CasualtyData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Direct fetch approach
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch("/api/casualty-data");
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        setCasualtyData(data);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to fetch data");
+        console.error("Data fetch error:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
   const { 
     counter, 
     incrementCounter, 
