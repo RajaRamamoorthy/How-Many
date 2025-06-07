@@ -168,17 +168,34 @@
     
     <!-- Debug script to test basic execution -->
     <script>
-      console.log("🔥 Basic script executing");
+      console.log("🔥 Basic script executing - timestamp:", Date.now());
+      
+      // Test immediate execution
+      const root = document.getElementById('root');
+      if (root) {
+        root.innerHTML = '<div style="color: red; padding: 20px; background: #111;">BASIC SCRIPT WORKING - Loading React...</div>';
+        console.log("🔥 Root element updated immediately");
+      } else {
+        console.log("🔥 Root element not found immediately");
+      }
+      
+      // Test DOM ready
       document.addEventListener('DOMContentLoaded', () => {
-        console.log("🔥 DOM loaded");
-        const root = document.getElementById('root');
-        if (root) {
-          root.innerHTML = '<div style="color: red; padding: 20px;">BASIC SCRIPT WORKING - Loading React...</div>';
+        console.log("🔥 DOM loaded - timestamp:", Date.now());
+        const rootAfterLoad = document.getElementById('root');
+        if (rootAfterLoad) {
+          rootAfterLoad.innerHTML = '<div style="color: yellow; padding: 20px; background: #111;">DOM LOADED - Starting React...</div>';
+          console.log("🔥 Root updated after DOM load");
         }
+      });
+      
+      // Test window load
+      window.addEventListener('load', () => {
+        console.log("🔥 Window fully loaded - timestamp:", Date.now());
       });
     </script>
     
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/test-simple.tsx"></script>
     
     <!-- Service Worker Registration - PRODUCTION ONLY -->
     <script type="module">
