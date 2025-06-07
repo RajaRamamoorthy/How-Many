@@ -37,7 +37,7 @@ export default function MainInterface({
   counter, 
   onIncrement, 
   isLocked 
-}: UpdatedMainInterfaceProps) {
+}: MainInterfaceProps) {
   const [satiricalMessage, setSatiricalMessage] = useState<string>("");
   const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
 
