@@ -37,8 +37,16 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
+  // Component mount tracking
+  useEffect(() => {
+    setMounted(true);
+    console.log("Home component mounted");
+  }, []);
+
   // Direct fetch approach with production fallback
   useEffect(() => {
+    if (!mounted) return;
+    
     const fetchData = async () => {
       try {
         setIsLoading(true);
@@ -72,7 +80,7 @@ export default function Home() {
     };
 
     fetchData();
-  }, []);
+  }, [mounted]);
   const { 
     counter, 
     incrementCounter, 
@@ -121,12 +129,12 @@ export default function Home() {
     }
   }, [isGameLocked, showInterface]);
 
-  if (isLoading) {
+  if (isLoading || !mounted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-corporate-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-red-950 to-black">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-corporate-600 mx-auto mb-4"></div>
-          <p className="text-corporate-600">Loading current data...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500 mx-auto mb-4"></div>
+          <p className="text-red-300">Loading current data...</p>
         </div>
       </div>
     );
