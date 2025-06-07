@@ -46,23 +46,25 @@ export default function MainInterface({
   const [buttonStyle, setButtonStyle] = useState<any>({});
   const [backgroundStyle, setBackgroundStyle] = useState<any>({});
 
+  // Use counter directly for visual progression (0-100 clicks)
+  const visualProgress = Math.min(counter, 100);
   const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
   const { message: satiricalMessage } = useDatabaseSatiricalMessages(Math.round(progress));
 
-  // Progressive color changes: white → yellow → orange → red (20-100% progress)
-  const getCounterColor = (progress: number) => {
-    if (progress < 20) return 'text-corporate-800';
-    if (progress < 40) return 'text-yellow-600';
-    if (progress < 60) return 'text-orange-500';
-    if (progress < 80) return 'text-orange-600';
+  // Progressive color changes based on click count: gray → yellow → orange → red
+  const getCounterColor = (clickCount: number) => {
+    if (clickCount < 10) return 'text-corporate-800';
+    if (clickCount < 25) return 'text-yellow-600';
+    if (clickCount < 50) return 'text-orange-500';
+    if (clickCount < 75) return 'text-orange-600';
     return 'text-red-600';
   };
   
-  const getCounterGlow = (progress: number) => {
-    if (progress < 20) return '';
-    if (progress < 40) return 'drop-shadow-[0_0_8px_rgba(217,119,6,0.4)]';
-    if (progress < 60) return 'drop-shadow-[0_0_12px_rgba(249,115,22,0.5)]';
-    if (progress < 80) return 'drop-shadow-[0_0_16px_rgba(234,88,12,0.6)]';
+  const getCounterGlow = (clickCount: number) => {
+    if (clickCount < 10) return '';
+    if (clickCount < 25) return 'drop-shadow-[0_0_8px_rgba(217,119,6,0.4)]';
+    if (clickCount < 50) return 'drop-shadow-[0_0_12px_rgba(249,115,22,0.5)]';
+    if (clickCount < 75) return 'drop-shadow-[0_0_16px_rgba(234,88,12,0.6)]';
     return 'drop-shadow-[0_0_20px_rgba(220,38,38,0.7)]';
   };
 
@@ -209,17 +211,17 @@ export default function MainInterface({
             <div className="text-center">
               <div className="text-sm text-corporate-600 mb-2">Current Assessment Level</div>
               <div 
-                className={`text-6xl font-mono font-bold mb-4 transition-all duration-500 ${getCounterColor(progress)} ${getCounterGlow(progress)}`}
+                className={`text-6xl font-mono font-bold mb-4 transition-all duration-500 ${getCounterColor(counter)} ${getCounterGlow(counter)}`}
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
                 style={{ 
-                  filter: progress >= 20 ? `drop-shadow(0 0 ${8 + (progress/10)}px rgba(217,119,6,${0.3 + progress/200}))` : 'none'
+                  filter: counter >= 10 ? `drop-shadow(0 0 ${8 + (counter/5)}px rgba(217,119,6,${0.3 + counter/100}))` : 'none'
                 }}
               >
                 {counter.toLocaleString()}
               </div>
               <div className="text-xs text-corporate-400 mb-2">
-                Progress: {progress.toFixed(1)}% | Color: {getCounterColor(progress)}
+                Clicks: {counter} | Color Stage: {counter < 10 ? 'Gray' : counter < 25 ? 'Yellow' : counter < 50 ? 'Orange' : counter < 75 ? 'Dark Orange' : 'Red'}
               </div>
               <div className="text-sm text-corporate-500">incidents processed</div>
             </div>
