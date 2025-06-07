@@ -69,7 +69,7 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // Always use port 5000 for Replit
+  // Use port 5000 as configured in workflow
   const port = 5000;
   server.listen({
     port,
