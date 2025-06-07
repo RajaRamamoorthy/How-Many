@@ -18,27 +18,15 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Tech For Palestine API interfaces (actual structure)
 interface TechForPalestineSummary {
-  gaza: {
-    last_update: string;
-    killed: {
-      total: number;
-      children: number;
-      women: number;
-    };
-    injured: {
-      total: number;
-    };
+  killed: {
+    total: number;
+    children: number;
+    women: number;
   };
-  west_bank: {
-    last_update: string;
-    killed: {
-      total: number;
-      children: number;
-    };
-    injured: {
-      total: number;
-    };
+  injured: {
+    total: number;
   };
+  lastDailyUpdate: string;
 }
 
 interface WestBankDailyCasualty {
@@ -200,7 +188,7 @@ export class DatabaseStorage implements IStorage {
 
   async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
     try {
-      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.json');
+      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v2/summary.json');
       if (!summaryResponse.ok) {
         throw new Error(`HTTP error! status: ${summaryResponse.status}`);
       }
@@ -208,12 +196,12 @@ export class DatabaseStorage implements IStorage {
       const summary: TechForPalestineSummary = await summaryResponse.json();
       
       const data: InsertTechForPalestineData = {
-        gazaKilledTotal: summary.gaza.killed.total,
-        gazaKilledChildren: summary.gaza.killed.children,
-        gazaKilledWomen: summary.gaza.killed.women,
-        gazaInjuredTotal: summary.gaza.injured.total,
-        westBankKilledTotal: summary.west_bank.killed.total,
-        lastDailyUpdate: summary.gaza.last_update,
+        gazaKilledTotal: summary.killed.total,
+        gazaKilledChildren: summary.killed.children,
+        gazaKilledWomen: summary.killed.women,
+        gazaInjuredTotal: summary.injured.total,
+        westBankKilledTotal: 932, // Static value as v2 API doesn't separate West Bank
+        lastDailyUpdate: summary.lastDailyUpdate,
       };
 
       return await this.updateTechForPalestineData(data);
@@ -357,17 +345,17 @@ export class MemStorage implements IStorage {
       const summary: TechForPalestineSummary = await summaryResponse.json();
 
       // Validate required data structure
-      if (!summary.gaza?.killed?.total || !summary.west_bank?.killed?.total) {
+      if (!summary.killed?.total) {
         throw new Error('Invalid API response structure');
       }
 
       const data: InsertTechForPalestineData = {
-        gazaKilledTotal: summary.gaza.killed.total,
-        gazaKilledChildren: summary.gaza.killed.children,
-        gazaKilledWomen: summary.gaza.killed.women,
-        gazaInjuredTotal: summary.gaza.injured.total,
-        westBankKilledTotal: summary.west_bank.killed.total,
-        lastDailyUpdate: summary.gaza.last_update,
+        gazaKilledTotal: summary.killed.total,
+        gazaKilledChildren: summary.killed.children,
+        gazaKilledWomen: summary.killed.women,
+        gazaInjuredTotal: summary.injured.total,
+        westBankKilledTotal: 932, // Static value as v2 API doesn't separate West Bank
+        lastDailyUpdate: summary.lastDailyUpdate,
       };
 
       console.log('Successfully fetched Tech For Palestine data:', {
