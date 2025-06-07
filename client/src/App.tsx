@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import { initGA, trackMainCTA, trackDenialClick, trackContentWarning, trackRevelation, trackTooltipInteraction, trackShareButton } from './lib/analytics';
+import { initPerformanceMonitoring, preloadCriticalResources } from './lib/performance';
 
 // Lazy load non-critical components
 const LanguageSelector = lazy(() => import('./components/LanguageSelector'));
