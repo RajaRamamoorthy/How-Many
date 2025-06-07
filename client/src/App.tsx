@@ -270,13 +270,17 @@ function GenocideGauge() {
   // Calculate threshold for 1% progress per click (100 clicks total)
   const totalThreshold = 100;
 
-  // Initialize Google Analytics
+  // Initialize Google Analytics and performance monitoring
   useEffect(() => {
     if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
       console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
     } else {
       initGA();
     }
+    
+    // Initialize performance monitoring
+    initPerformanceMonitoring();
+    preloadCriticalResources();
   }, []);
 
   // Update satirical message

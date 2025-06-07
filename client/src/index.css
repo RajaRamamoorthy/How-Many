@@ -1,5 +1,4 @@
-/* Font loading optimized for performance */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+/* Font loading removed from CSS to prevent render blocking */
 
 :root {
   /* Monochrome theme */
