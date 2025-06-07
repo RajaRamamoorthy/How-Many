@@ -18,7 +18,11 @@ export default function Home() {
   const { data: casualtyData, isLoading, error, isError, failureCount } = useCasualtyData();
   
   // Debug logging
-  console.log("Query state:", { isLoading, isError, error, failureCount, hasData: !!casualtyData });
+  console.log("Query state:", { isLoading, isError, error: error?.message, failureCount, hasData: !!casualtyData });
+  
+  if (error) {
+    console.error("Query error details:", error);
+  }
   const { 
     counter, 
     incrementCounter, 
