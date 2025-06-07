@@ -53,11 +53,11 @@ export default function MainInterface({
 
   // Progressive color changes based on click count: gray → yellow → orange → red
   const getCounterColor = (clickCount: number) => {
-    if (clickCount < 10) return 'text-corporate-800';
-    if (clickCount < 25) return 'text-yellow-600';
-    if (clickCount < 50) return 'text-orange-500';
-    if (clickCount < 75) return 'text-orange-600';
-    return 'text-red-600';
+    if (clickCount < 5) return 'text-gray-800';
+    if (clickCount < 15) return 'text-yellow-500';
+    if (clickCount < 30) return 'text-orange-500';
+    if (clickCount < 50) return 'text-red-500';
+    return 'text-red-700';
   };
   
   const getCounterGlow = (clickCount: number) => {
@@ -211,11 +211,13 @@ export default function MainInterface({
             <div className="text-center">
               <div className="text-sm text-corporate-600 mb-2">Current Assessment Level</div>
               <div 
-                className={`text-6xl font-mono font-bold mb-4 transition-all duration-500 ${getCounterColor(counter)} ${getCounterGlow(counter)}`}
+                className="text-6xl font-mono font-bold mb-4 transition-all duration-500"
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
                 style={{ 
-                  filter: counter >= 10 ? `drop-shadow(0 0 ${8 + (counter/5)}px rgba(217,119,6,${0.3 + counter/100}))` : 'none'
+                  color: counter < 5 ? '#1f2937' : counter < 15 ? '#eab308' : counter < 30 ? '#f97316' : counter < 50 ? '#ef4444' : '#b91c1c',
+                  textShadow: counter >= 5 ? `0 0 ${8 + counter}px currentColor` : 'none',
+                  transition: 'all 0.5s ease-in-out'
                 }}
               >
                 {counter.toLocaleString()}
