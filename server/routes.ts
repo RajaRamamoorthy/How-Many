@@ -70,6 +70,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alias endpoint for casualty data (frontend compatibility)
+  app.get("/api/casualty-data", async (req, res) => {
+    try {
+      res.set({
+        'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800',
+        'Content-Type': 'application/json',
+      });
+
+      const data = await storage.fetchLatestTechForPalestineData();
+      const totalCasualties = data.gazaKilledTotal + data.westBankKilledTotal;
+      
+      res.json({
+        gaza: {
+          killed: {
+            total: data.gazaKilledTotal,
+            children: data.gazaKilledChildren,
+            women: data.gazaKilledWomen,
+          },
+          injured: {
+            total: data.gazaInjuredTotal,
+          },
+        },
+        westBank: {
+          killed: {
+            total: data.westBankKilledTotal,
+          },
+        },
+        totalCasualties,
+        childCasualties: data.gazaKilledChildren,
+        lastUpdated: new Date(data.lastDailyUpdate),
+        source: "Tech For Palestine",
+      });
+    } catch (error) {
+      console.error("Error fetching casualty data:", error);
+      
+      // Try to return cached data
+      const cachedData = await storage.getTechForPalestineData();
+      if (cachedData) {
+        const totalCasualties = cachedData.gazaKilledTotal + cachedData.westBankKilledTotal;
+        
+        res.status(202).json({
+          gaza: {
+            killed: {
+              total: cachedData.gazaKilledTotal,
+              children: cachedData.gazaKilledChildren,
+              women: cachedData.gazaKilledWomen,
+            },
+            injured: {
+              total: cachedData.gazaInjuredTotal,
+            },
+          },
+          westBank: {
+            killed: {
+              total: cachedData.westBankKilledTotal,
+            },
+          },
+          totalCasualties,
+          childCasualties: cachedData.gazaKilledChildren,
+          lastUpdated: new Date(cachedData.lastDailyUpdate),
+          source: "Tech For Palestine (cached)",
+        });
+      } else {
+        res.status(503).json({ 
+          message: "Unable to fetch current casualty data. Using last known figures.",
+          error: "SERVICE_UNAVAILABLE" 
+        });
+      }
+    }
+  });
+
   // Get infrastructure damage data
   app.get("/api/infrastructure", async (req, res) => {
     try {
