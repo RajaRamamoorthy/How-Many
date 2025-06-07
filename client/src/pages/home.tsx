@@ -35,6 +35,7 @@ export default function Home() {
   const [casualtyData, setCasualtyData] = useState<CasualtyData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
 
   // Direct fetch approach with production fallback
   useEffect(() => {
