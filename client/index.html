@@ -163,21 +163,31 @@
     
     <script type="module" src="/src/main.tsx?cache-bust=1749266800"></script>
     
-    <!-- Service Worker Registration - defer for performance -->
+    <!-- Service Worker Registration - PRODUCTION ONLY -->
     <script>
-      if ('serviceWorker' in navigator) {
-        // Use requestIdleCallback for better performance
-        const registerSW = () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {
-            // Silently fail - SW is optional enhancement
+      // Clear any existing service workers in development
+      if (!import.meta.env.PROD && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(registrations) {
+          for(let registration of registrations) {
+            registration.unregister();
+          }
+        });
+        // Clear all caches
+        if ('caches' in window) {
+          caches.keys().then(names => {
+            names.forEach(name => {
+              caches.delete(name);
+            });
           });
-        };
-        
-        if ('requestIdleCallback' in window) {
-          requestIdleCallback(registerSW);
-        } else {
-          setTimeout(registerSW, 100);
         }
+      }
+      
+      // Only register service worker in production to prevent dev caching issues
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .then(reg => reg.update())        // pull fresh SW asap
+          .catch(console.error);
       }
     </script>
     
