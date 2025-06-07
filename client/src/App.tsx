@@ -283,10 +283,10 @@ function GenocideGauge() {
     initPerformanceMonitoring();
     preloadCriticalResources();
     
-    // Clear i18n cache to show updated translations
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('i18nextLng');
-    }
+    // Force i18n reload to show updated translations
+    setTimeout(() => {
+      i18n.changeLanguage(i18n.language);
+    }, 100);
   }, []);
 
   // Update satirical message
