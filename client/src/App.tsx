@@ -5,6 +5,7 @@ import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/
 import { getRandomRealityFact } from './lib/satirical-messages';
 import { initGA, trackMainCTA, trackDenialClick, trackContentWarning, trackRevelation, trackTooltipInteraction, trackShareButton } from './lib/analytics';
 import { initPerformanceMonitoring, preloadCriticalResources } from './lib/performance';
+import i18n from './lib/i18n';
 
 // Lazy load non-critical components
 const LanguageSelector = lazy(() => import('./components/LanguageSelector'));
@@ -281,6 +282,11 @@ function GenocideGauge() {
     // Initialize performance monitoring
     initPerformanceMonitoring();
     preloadCriticalResources();
+    
+    // Clear i18n cache to show updated translations
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('i18nextLng');
+    }
   }, []);
 
   // Update satirical message

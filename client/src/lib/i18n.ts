@@ -348,6 +348,7 @@ i18n
     resources,
     fallbackLng: 'en',
     debug: false,
+
     
     interpolation: {
       escapeValue: false,
@@ -355,7 +356,7 @@ i18n
     
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage'],
+      caches: [],
     },
   });
 
