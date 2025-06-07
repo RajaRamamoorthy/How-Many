@@ -15,7 +15,10 @@ export default function Home() {
   const [showGenocide, setShowGenocide] = useState(false);
   const [showFactPanel, setShowFactPanel] = useState(false);
   
-  const { data: casualtyData, isLoading, error } = useCasualtyData();
+  const { data: casualtyData, isLoading, error, isError, failureCount } = useCasualtyData();
+  
+  // Debug logging
+  console.log("Query state:", { isLoading, isError, error, failureCount, hasData: !!casualtyData });
   const { 
     counter, 
     incrementCounter, 
