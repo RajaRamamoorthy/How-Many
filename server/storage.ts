@@ -1,14 +1,20 @@
 import { 
   techForPalestineData, 
   infrastructureDamage, 
-  revealEvents, 
+  revealEvents,
+  satiricalMessages,
   type TechForPalestineData, 
   type InsertTechForPalestineData,
   type InfrastructureDamage,
   type InsertInfrastructureDamage,
   type RevealEvent, 
-  type InsertRevealEvent 
+  type InsertRevealEvent,
+  type SatiricalMessage,
+  type InsertSatiricalMessage
 } from "@shared/schema";
+import { db } from "./db";
+import { eq, and, gte, lte, desc } from "drizzle-orm";
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Tech For Palestine API interfaces (actual structure)
 interface TechForPalestineSummary {
@@ -56,6 +62,192 @@ export interface IStorage {
   getRevealEventCount(): Promise<number>;
   fetchLatestTechForPalestineData(): Promise<TechForPalestineData>;
   fetchLatestInfrastructureData(): Promise<InfrastructureDamage>;
+  getSatiricalMessage(progressLevel: number): Promise<string | undefined>;
+  generateAndStoreDailySatiricalMessages(): Promise<void>;
+  checkIfTodaysBatchExists(): Promise<boolean>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getTechForPalestineData(): Promise<TechForPalestineData | undefined> {
+    const [data] = await db.select().from(techForPalestineData).orderBy(desc(techForPalestineData.timestamp)).limit(1);
+    return data || undefined;
+  }
+
+  async updateTechForPalestineData(data: InsertTechForPalestineData): Promise<TechForPalestineData> {
+    const [updated] = await db.insert(techForPalestineData).values(data).returning();
+    return updated;
+  }
+
+  async getInfrastructureDamage(): Promise<InfrastructureDamage | undefined> {
+    const [data] = await db.select().from(infrastructureDamage).orderBy(desc(infrastructureDamage.timestamp)).limit(1);
+    return data || undefined;
+  }
+
+  async updateInfrastructureDamage(data: InsertInfrastructureDamage): Promise<InfrastructureDamage> {
+    const [updated] = await db.insert(infrastructureDamage).values(data).returning();
+    return updated;
+  }
+
+  async logRevealEvent(event: InsertRevealEvent): Promise<RevealEvent> {
+    const [logged] = await db.insert(revealEvents).values(event).returning();
+    return logged;
+  }
+
+  async getRevealEventCount(): Promise<number> {
+    const result = await db.select().from(revealEvents);
+    return result.length;
+  }
+
+  async getSatiricalMessage(progressLevel: number): Promise<string | undefined> {
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Find message for this progress level from today's batch
+    const [message] = await db
+      .select()
+      .from(satiricalMessages)
+      .where(
+        and(
+          eq(satiricalMessages.batchDate, today),
+          gte(satiricalMessages.progressLevel, progressLevel - 5),
+          lte(satiricalMessages.progressLevel, progressLevel + 5)
+        )
+      )
+      .orderBy(satiricalMessages.progressLevel)
+      .limit(1);
+
+    return message?.message;
+  }
+
+  async checkIfTodaysBatchExists(): Promise<boolean> {
+    const today = new Date().toISOString().split('T')[0];
+    const [existing] = await db
+      .select()
+      .from(satiricalMessages)
+      .where(eq(satiricalMessages.batchDate, today))
+      .limit(1);
+    
+    return !!existing;
+  }
+
+  async generateAndStoreDailySatiricalMessages(): Promise<void> {
+    const apiKey = process.env.VITE_GEMINI_API_KEY;
+    if (!apiKey) {
+      console.warn('No Gemini API key provided, skipping batch generation');
+      return;
+    }
+
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const today = new Date().toISOString().split('T')[0];
+
+    // Generate messages for different progress levels with increasing darkness
+    const progressLevels = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+    
+    for (const level of progressLevels) {
+      try {
+        const darknessFactor = Math.floor(level / 20) + 1; // 1-6 scale
+        const prompt = `Generate exactly 5 dark satirical messages about genocide denial for progress level ${level}%. 
+        Darkness level: ${darknessFactor}/5 (where 5 is extremely dark).
+        
+        Requirements:
+        - Each message should be 1-2 sentences
+        - Satirical tone about bureaucratic genocide denial
+        - Format as JSON array of strings
+        - No explanatory text, just the array
+        - Increasing darkness/intensity for higher progress levels
+        - Focus on absurd bureaucratic euphemisms
+        
+        Example for level ${level}%: ["message1", "message2", "message3", "message4", "message5"]`;
+
+        const result = await model.generateContent(prompt);
+        const responseText = result.response.text();
+        
+        let messages: string[];
+        try {
+          messages = JSON.parse(responseText);
+        } catch {
+          // Fallback parsing if JSON is wrapped in markdown
+          const jsonMatch = responseText.match(/\[(.*?)\]/s);
+          if (jsonMatch) {
+            messages = JSON.parse(`[${jsonMatch[1]}]`);
+          } else {
+            throw new Error('Failed to parse response');
+          }
+        }
+
+        // Store each message in database
+        for (const message of messages) {
+          await db.insert(satiricalMessages).values({
+            progressLevel: level,
+            message: message.trim(),
+            batchDate: today
+          });
+        }
+
+        // Small delay to avoid rate limiting
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+      } catch (error) {
+        console.error(`Failed to generate messages for level ${level}:`, error);
+      }
+    }
+  }
+
+  async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
+    try {
+      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.json');
+      if (!summaryResponse.ok) {
+        throw new Error(`HTTP error! status: ${summaryResponse.status}`);
+      }
+      
+      const summary: TechForPalestineSummary = await summaryResponse.json();
+      
+      const data: InsertTechForPalestineData = {
+        gazaKilledTotal: summary.gaza.killed.total,
+        gazaKilledChildren: summary.gaza.killed.children,
+        gazaKilledWomen: summary.gaza.killed.women,
+        gazaInjuredTotal: summary.gaza.injured.total,
+        westBankKilledTotal: summary.west_bank.killed.total,
+        lastDailyUpdate: summary.gaza.last_update,
+      };
+
+      return await this.updateTechForPalestineData(data);
+    } catch (error) {
+      console.error('Failed to fetch latest Tech For Palestine data:', error);
+      throw error;
+    }
+  }
+
+  async fetchLatestInfrastructureData(): Promise<InfrastructureDamage> {
+    try {
+      const response = await fetch('https://data.techforpalestine.org/api/v2/infrastructure.json');
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const infraData: InfrastructureItem[] = await response.json();
+      
+      const schoolsData = infraData.find(item => item.type === 'school');
+      const hospitalsData = infraData.find(item => item.type === 'hospital');
+      const mosquesData = infraData.find(item => item.type === 'mosque');
+      const churchesData = infraData.find(item => item.type === 'church');
+      const homesData = infraData.find(item => item.type === 'home');
+      
+      const data: InsertInfrastructureDamage = {
+        schools: schoolsData?.count || 0,
+        hospitals: hospitalsData?.count || 0,
+        mosques: mosquesData?.count || 0,
+        churches: churchesData?.count || 0,
+        homes: homesData?.count || 0,
+        lastUpdated: new Date().toISOString(),
+      };
+
+      return await this.updateInfrastructureDamage(data);
+    } catch (error) {
+      console.error('Failed to fetch latest infrastructure data:', error);
+      throw error;
+    }
+  }
 }
 
 export class MemStorage implements IStorage {
@@ -64,6 +256,7 @@ export class MemStorage implements IStorage {
   private revealEvents: Map<number, RevealEvent>;
   private currentId: number;
   private eventId: number;
+  private satiricalMessagesStore: Map<string, SatiricalMessage[]>;
 
   constructor() {
     this.revealEvents = new Map();

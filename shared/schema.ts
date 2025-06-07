@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean, date } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -34,6 +34,14 @@ export const revealEvents = pgTable("reveal_events", {
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
+export const satiricalMessages = pgTable("satirical_messages", {
+  id: serial("id").primaryKey(),
+  progressLevel: integer("progress_level").notNull(), // 0-100
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  batchDate: date("batch_date").notNull(), // Date when batch was generated
+});
+
 export const insertTechForPalestineDataSchema = createInsertSchema(techForPalestineData).omit({
   id: true,
   timestamp: true,
@@ -49,9 +57,16 @@ export const insertRevealEventSchema = createInsertSchema(revealEvents).omit({
   timestamp: true,
 });
 
+export const insertSatiricalMessageSchema = createInsertSchema(satiricalMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type TechForPalestineData = typeof techForPalestineData.$inferSelect;
 export type InsertTechForPalestineData = z.infer<typeof insertTechForPalestineDataSchema>;
 export type InfrastructureDamage = typeof infrastructureDamage.$inferSelect;
 export type InsertInfrastructureDamage = z.infer<typeof insertInfrastructureDamageSchema>;
 export type RevealEvent = typeof revealEvents.$inferSelect;
 export type InsertRevealEvent = z.infer<typeof insertRevealEventSchema>;
+export type SatiricalMessage = typeof satiricalMessages.$inferSelect;
+export type InsertSatiricalMessage = z.infer<typeof insertSatiricalMessageSchema>;
