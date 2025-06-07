@@ -26,6 +26,23 @@ export default function MainInterface({
 
   const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
 
+  // Progressive color changes: white → yellow → orange → red (20-100% progress)
+  const getCounterColor = (progress: number) => {
+    if (progress < 20) return 'text-corporate-800';
+    if (progress < 40) return 'text-yellow-600';
+    if (progress < 60) return 'text-orange-500';
+    if (progress < 80) return 'text-orange-600';
+    return 'text-red-600';
+  };
+  
+  const getCounterGlow = (progress: number) => {
+    if (progress < 20) return '';
+    if (progress < 40) return 'drop-shadow-[0_0_8px_rgba(217,119,6,0.4)]';
+    if (progress < 60) return 'drop-shadow-[0_0_12px_rgba(249,115,22,0.5)]';
+    if (progress < 80) return 'drop-shadow-[0_0_16px_rgba(234,88,12,0.6)]';
+    return 'drop-shadow-[0_0_20px_rgba(220,38,38,0.7)]';
+  };
+
   const addToast = (message: string) => {
     const id = Math.random().toString(36).substr(2, 9);
     setToasts(prev => [...prev, { id, message }]);
@@ -170,7 +187,7 @@ export default function MainInterface({
             <div className="text-center">
               <div className="text-sm text-corporate-600 mb-2">Current Assessment Level</div>
               <div 
-                className="text-6xl font-mono font-bold text-corporate-800 mb-4"
+                className={`text-6xl font-mono font-bold mb-4 transition-all duration-500 ${getCounterColor(progress)} ${getCounterGlow(progress)}`}
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
               >
