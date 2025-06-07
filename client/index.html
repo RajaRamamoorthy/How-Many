@@ -3,6 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    
+    <style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+      }
+      
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      
+      /* Mobile responsiveness */
+      @media (max-width: 768px) {
+        .dual-panel {
+          grid-template-columns: 1fr !important;
+          gap: 20px !important;
+        }
+        
+        .reality-panel {
+          order: -1;
+        }
+      }
+    </style>
     <!-- ──────────────────────────────────────────────────────
          CORE SEO
          ─────────────────────────────────────────────────── -->
@@ -172,28 +201,102 @@
       
       const root = document.getElementById('root');
       if (root) {
-        // Initial display
-        root.innerHTML = `<div style="background: linear-gradient(to bottom, #7f1d1d, #000000); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: white; font-family: Arial, sans-serif;">
-          <div style="text-align: center; max-width: 600px; padding: 20px;">
-            <h1 style="font-size: 3em; margin-bottom: 0.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">HOW MANY MORE?</h1>
-            <p style="font-size: 1.2em; margin-bottom: 2em; color: #fca5a5;">Loading live casualty data...</p>
-            <div id="casualty-counter" style="background: #dc2626; padding: 20px; border-radius: 8px; margin: 20px 0; box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-              <div style="font-size: 2em; font-weight: bold;">54,677</div>
-              <div style="font-size: 1.2em; margin-top: 10px;">Deaths in Gaza</div>
-            </div>
-            <div id="additional-stats" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
-              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
-                <div style="font-size: 1.5em; font-weight: bold;">Loading...</div>
-                <div style="font-size: 0.9em; color: #fca5a5;">Children Killed</div>
+        // Initial denial console display
+        root.innerHTML = `<div style="background: linear-gradient(to bottom, #f8fafc, #e2e8f0); min-height: 100vh; display: flex; align-items: center; justify-content: center; color: #1e293b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div style="max-width: 900px; width: 100%; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            
+            <!-- Denial Console (Left) -->
+            <div style="background: white; border: 2px solid #e2e8f0; border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+              <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="font-size: 1.5em; font-weight: 600; color: #374151; margin-bottom: 8px;">Incident Classification System</h1>
+                <p style="font-size: 0.9em; color: #64748b;">International Legal Assessment Protocol</p>
               </div>
-              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
-                <div style="font-size: 1.5em; font-weight: bold;">Loading...</div>
-                <div style="font-size: 0.9em; color: #fca5a5;">Total Injured</div>
+              
+              <div style="text-align: center; margin-bottom: 30px;">
+                <div id="counter-display" style="font-size: 4em; font-weight: bold; color: #374151; margin-bottom: 10px;">0</div>
+                <div style="font-size: 0.9em; color: #64748b;">incidents processed</div>
+              </div>
+              
+              <div style="text-align: center; margin-bottom: 25px;">
+                <button id="denial-button" style="
+                  background: linear-gradient(135deg, #374151, #1f2937);
+                  color: white;
+                  border: 2px solid #111827;
+                  padding: 15px 30px;
+                  font-size: 1.1em;
+                  font-weight: 600;
+                  border-radius: 8px;
+                  cursor: pointer;
+                  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                  transition: all 0.3s ease;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin: 0 auto;
+                ">
+                  <span style="font-size: 1.2em;">+</span>
+                  Not Yet Classifiable
+                </button>
+              </div>
+              
+              <div id="denial-message" style="
+                background: #fefce8;
+                border-left: 4px solid #facc15;
+                padding: 15px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              ">
+                <p style="font-size: 0.9em; color: #a16207; font-style: italic; margin: 0; line-height: 1.4;">
+                  This data requires careful legal review
+                </p>
+              </div>
+              
+              <div style="background: #f1f5f9; padding: 15px; border-radius: 8px;">
+                <div style="font-size: 0.8em; color: #475569; margin-bottom: 8px;">Progress</div>
+                <div style="background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden;">
+                  <div id="progress-bar" style="background: linear-gradient(90deg, #3b82f6, #1e40af); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                </div>
+                <div id="progress-text" style="font-size: 0.8em; color: #64748b; margin-top: 5px;">0% classified</div>
               </div>
             </div>
-            <p style="font-size: 0.9em; margin-top: 30px; color: #9ca3af;">
-              Live data from Tech For Palestine API
-            </p>
+            
+            <!-- Reality Feed (Right) -->
+            <div style="background: linear-gradient(135deg, #7f1d1d, #450a0a); color: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+              <div style="text-align: center; margin-bottom: 25px;">
+                <h2 style="font-size: 1.8em; font-weight: bold; color: #dc2626; margin-bottom: 8px;">REALITY FEED</h2>
+                <p style="font-size: 0.9em; color: #fca5a5;">Live Gaza Genocide Data</p>
+              </div>
+              
+              <div id="reality-stats" style="display: grid; gap: 15px; margin-bottom: 25px;">
+                <div style="background: rgba(220, 38, 38, 0.3); padding: 20px; border-radius: 8px; text-align: center;">
+                  <div id="total-deaths" style="font-size: 2.5em; font-weight: bold; margin-bottom: 5px;">54,677</div>
+                  <div style="font-size: 1em; color: #fca5a5;">Total Deaths in Gaza</div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                  <div style="background: rgba(220, 38, 38, 0.2); padding: 15px; border-radius: 6px; text-align: center;">
+                    <div id="children-killed" style="font-size: 1.5em; font-weight: bold; margin-bottom: 5px;">18,000</div>
+                    <div style="font-size: 0.8em; color: #fca5a5;">Children Killed</div>
+                  </div>
+                  <div style="background: rgba(220, 38, 38, 0.2); padding: 15px; border-radius: 6px; text-align: center;">
+                    <div id="total-injured" style="font-size: 1.5em; font-weight: bold; margin-bottom: 5px;">125,530</div>
+                    <div style="font-size: 0.8em; color: #fca5a5;">Total Injured</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div id="reality-messages" style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; min-height: 100px; margin-bottom: 20px;">
+                <div style="font-size: 0.9em; line-height: 1.5; color: #fecaca;">
+                  Loading live casualty updates from Tech For Palestine API...
+                </div>
+              </div>
+              
+              <div style="text-align: center;">
+                <div style="font-size: 0.8em; color: #9ca3af; margin-bottom: 10px;">Last updated: <span id="last-updated">Loading...</span></div>
+                <div style="font-size: 0.8em; color: #6b7280;">Source: Tech For Palestine</div>
+              </div>
+            </div>
           </div>
         </div>`;
         
@@ -202,126 +305,169 @@
         let casualtyData = null;
         let isGameStarted = false;
         
-        // Load live data
+        // Load live casualty data and setup interactive system
         fetch('/api/casualty-data')
           .then(response => response.json())
           .then(data => {
-            console.log("Live data loaded:", data);
+            console.log("Live genocide data loaded:", data);
             casualtyData = data;
             
-            document.getElementById('casualty-counter').innerHTML = `
-              <div style="font-size: 2em; font-weight: bold;">${data.gaza.killed.total.toLocaleString()}</div>
-              <div style="font-size: 1.2em; margin-top: 10px;">Deaths in Gaza</div>
-            `;
-            document.getElementById('additional-stats').innerHTML = `
-              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
-                <div style="font-size: 1.5em; font-weight: bold;">${data.gaza.killed.children.toLocaleString()}</div>
-                <div style="font-size: 0.9em; color: #fca5a5;">Children Killed</div>
-              </div>
-              <div style="background: rgba(220, 38, 38, 0.3); padding: 15px; border-radius: 6px;">
-                <div style="font-size: 1.5em; font-weight: bold;">${data.gaza.injured.total.toLocaleString()}</div>
-                <div style="font-size: 0.9em; color: #fca5a5;">Total Injured</div>
-              </div>
-            `;
+            // Update reality feed with live data
+            document.getElementById('total-deaths').textContent = data.gaza.killed.total.toLocaleString();
+            document.getElementById('children-killed').textContent = data.gaza.killed.children.toLocaleString();
+            document.getElementById('total-injured').textContent = data.gaza.injured.total.toLocaleString();
+            document.getElementById('last-updated').textContent = new Date(data.lastUpdated).toLocaleDateString();
             
-            // Add interactive button after data loads
-            setTimeout(() => {
-              addInteractiveButton();
-            }, 2000);
+            // Setup denial console functionality
+            setupDenialConsole();
+            
+            // Start reality feed updates
+            startRealityFeed();
+            
           })
           .catch(err => {
             console.error("Failed to load live data:", err);
+            document.getElementById('reality-messages').innerHTML = `
+              <div style="color: #fca5a5; font-size: 0.9em;">
+                Error loading live data. Displaying cached statistics.
+              </div>
+            `;
           });
         
-        function addInteractiveButton() {
-          const container = document.querySelector('#root > div > div');
-          
-          const buttonElement = document.createElement('div');
-          buttonElement.innerHTML = `
-            <button id="genocide-button" style="
-              background: linear-gradient(135deg, #dc2626, #991b1b);
-              color: white;
-              padding: 15px 30px;
-              border: none;
-              border-radius: 8px;
-              font-size: 1.2em;
-              font-weight: bold;
-              cursor: pointer;
-              margin-top: 30px;
-              box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
-              transition: all 0.3s ease;
-              text-transform: uppercase;
-              letter-spacing: 1px;
-            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-              Start Counting
-            </button>
-            <div id="counter-display" style="margin-top: 20px; font-size: 1.5em; color: #fca5a5; display: none;">
-              Count: <span id="count-number">0</span>
-            </div>
-            <div id="message-display" style="margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 6px; font-style: italic; color: #fca5a5; display: none;">
-            </div>
-          `;
-          
-          container.appendChild(buttonElement);
-          
-          // Add click handler
-          document.getElementById('genocide-button').onclick = handleButtonClick;
+        function setupDenialConsole() {
+          document.getElementById('denial-button').onclick = handleDenialClick;
         }
         
-        function handleButtonClick() {
-          if (!isGameStarted) {
-            isGameStarted = true;
-            document.getElementById('counter-display').style.display = 'block';
+        function startRealityFeed() {
+          const messages = [
+            "18,000 children systematically killed in Gaza",
+            "Medical facilities deliberately targeted and destroyed", 
+            "Water infrastructure bombed to prevent survival",
+            "Schools converted to mass displacement camps",
+            "Refugee camps bombed during 'safe corridors'",
+            "Food aid blocked while starvation spreads",
+            "Journalists killed for documenting atrocities",
+            "Hospitals operating without electricity or supplies",
+            "Mass graves discovered in hospital courtyards",
+            "Entire family lines wiped from existence",
+            "Cultural heritage sites deliberately demolished",
+            "Universities and libraries systematically destroyed"
+          ];
+          
+          let messageIndex = 0;
+          
+          function updateRealityFeed() {
+            const feedElement = document.getElementById('reality-messages');
+            feedElement.innerHTML = `
+              <div style="font-size: 0.9em; line-height: 1.5; color: #fecaca; animation: fadeIn 0.5s ease-in;">
+                <strong>LIVE:</strong> ${messages[messageIndex]}
+              </div>
+            `;
+            messageIndex = (messageIndex + 1) % messages.length;
           }
+          
+          // Update every 3 seconds
+          updateRealityFeed();
+          setInterval(updateRealityFeed, 3000);
+        }
+        
+        function handleDenialClick() {
+          if (!casualtyData) return;
           
           currentCount++;
-          document.getElementById('count-number').textContent = currentCount.toLocaleString();
+          document.getElementById('counter-display').textContent = currentCount.toLocaleString();
           
-          // Update button text based on progress
-          const button = document.getElementById('genocide-button');
-          const progress = casualtyData ? (currentCount / casualtyData.gaza.killed.total) * 100 : 0;
+          // Calculate progress
+          const progress = (currentCount / casualtyData.gaza.killed.total) * 100;
+          document.getElementById('progress-bar').style.width = `${Math.min(progress, 100)}%`;
+          document.getElementById('progress-text').textContent = `${Math.min(progress, 100).toFixed(2)}% classified`;
           
-          if (progress < 1) {
-            button.textContent = 'Keep Counting';
+          // Update denial button text with escalating euphemisms
+          const button = document.getElementById('denial-button');
+          if (progress < 0.1) {
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Not Yet Classifiable';
+          } else if (progress < 1) {
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Requires Further Analysis';
           } else if (progress < 5) {
-            button.textContent = 'Still Counting...';
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Under Legal Review';
           } else if (progress < 10) {
-            button.textContent = 'This is Taking Forever';
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Awaiting Classification';
+          } else if (progress < 20) {
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Pending Determination';
           } else {
-            button.textContent = 'How Many More?';
+            button.innerHTML = '<span style="font-size: 1.2em;">+</span> Complex Case Analysis';
           }
           
-          // Show message at certain milestones
+          // Update denial messages with escalating bureaucratic language
+          const denialMessages = [
+            "This data requires careful legal review",
+            "International observers note concerning patterns", 
+            "Legal classification protocols are being applied",
+            "The evidence continues to accumulate systematically",
+            "Pattern recognition algorithms detect systematic targeting",
+            "Multiple UN reports document intentional destruction",
+            "Legal experts identify clear genocidal intent",
+            "International Court proceedings initiated",
+            "Systematic targeting patterns confirmed by multiple sources",
+            "Clear evidence of intent to destroy Palestinian population"
+          ];
+          
+          const messageIndex = Math.min(Math.floor(progress / 2), denialMessages.length - 1);
+          document.getElementById('denial-message').innerHTML = `
+            <p style="font-size: 0.9em; color: #a16207; font-style: italic; margin: 0; line-height: 1.4;">
+              ${denialMessages[messageIndex]}
+            </p>
+          `;
+          
+          // Show milestone warnings
           if (currentCount === 100) {
-            showMessage("100 clicks. You're getting tired, aren't you?");
+            showDenialAlert("100 incidents processed. System detecting patterns.");
           } else if (currentCount === 1000) {
-            showMessage("1,000 clicks. Your finger hurts. Each click was a life.");
+            showDenialAlert("1,000 incidents. Clear systematic targeting identified.");
           } else if (currentCount === 5000) {
-            showMessage("5,000 clicks. Still thousands more to go. Every single one matters.");
+            showDenialAlert("5,000 incidents. Genocidal intent becoming undeniable.");
           } else if (currentCount === 10000) {
-            showMessage("10,000 clicks. How many more children? How many more families?");
+            showDenialAlert("10,000 incidents. Classification: GENOCIDE.");
           }
           
-          // Reveal at significant progress
-          if (progress >= 20) {
+          // Trigger revelation at 20% progress
+          if (progress >= 20 && !document.getElementById('genocide-reveal')) {
             showGenocideReveal();
           }
         }
         
-        function showMessage(message) {
-          const messageDiv = document.getElementById('message-display');
-          messageDiv.textContent = message;
-          messageDiv.style.display = 'block';
+        function showDenialAlert(message) {
+          // Create temporary alert overlay
+          const alertElement = document.createElement('div');
+          alertElement.innerHTML = `
+            <div style="
+              position: fixed;
+              top: 20px;
+              right: 20px;
+              background: linear-gradient(135deg, #fbbf24, #f59e0b);
+              color: #92400e;
+              padding: 15px 20px;
+              border-radius: 8px;
+              box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+              z-index: 1000;
+              max-width: 300px;
+              font-weight: 600;
+              border: 2px solid #d97706;
+            ">
+              ⚠️ ${message}
+            </div>
+          `;
+          
+          document.body.appendChild(alertElement);
           
           setTimeout(() => {
-            messageDiv.style.display = 'none';
-          }, 5000);
+            alertElement.remove();
+          }, 4000);
         }
         
         function showGenocideReveal() {
-          const container = document.querySelector('#root > div > div');
-          
           const revealElement = document.createElement('div');
+          revealElement.id = 'genocide-reveal';
           revealElement.innerHTML = `
             <div style="
               position: fixed;
@@ -329,49 +475,105 @@
               left: 0;
               width: 100%;
               height: 100%;
-              background: rgba(0,0,0,0.9);
+              background: rgba(0,0,0,0.95);
               display: flex;
               align-items: center;
               justify-content: center;
-              z-index: 1000;
-              backdrop-filter: blur(5px);
+              z-index: 2000;
+              backdrop-filter: blur(10px);
+              animation: fadeIn 0.5s ease-in;
             ">
               <div style="
                 background: linear-gradient(135deg, #7f1d1d, #450a0a);
-                padding: 40px;
-                border-radius: 12px;
-                max-width: 600px;
+                padding: 50px;
+                border-radius: 16px;
+                max-width: 700px;
                 text-align: center;
                 color: white;
-                box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+                box-shadow: 0 25px 50px rgba(0,0,0,0.8);
+                border: 2px solid #dc2626;
               ">
-                <h2 style="font-size: 2.5em; color: #dc2626; margin-bottom: 20px;">GENOCIDE</h2>
-                <p style="font-size: 1.2em; line-height: 1.6; margin-bottom: 30px;">
-                  You've clicked ${currentCount.toLocaleString()} times. Each click represents a life lost in Gaza.
-                  This is what genocide looks like - systematic destruction of human lives.
+                <h2 style="font-size: 3.5em; color: #dc2626; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">GENOCIDE</h2>
+                
+                <p style="font-size: 1.3em; line-height: 1.7; margin-bottom: 30px; color: #fecaca;">
+                  You processed <strong>${currentCount.toLocaleString()}</strong> incidents through the "classification system."
+                  Each click represented a Palestinian life systematically destroyed.
                 </p>
-                <div style="background: rgba(220, 38, 38, 0.2); padding: 20px; border-radius: 8px; margin: 20px 0;">
-                  <div style="font-size: 1.5em; font-weight: bold;">${casualtyData ? casualtyData.gaza.killed.total.toLocaleString() : '54,677'}</div>
-                  <div>Total Deaths in Gaza</div>
-                  <div style="font-size: 1.2em; margin-top: 10px;">${casualtyData ? casualtyData.gaza.killed.children.toLocaleString() : '18,000'} Children Killed</div>
+                
+                <div style="background: rgba(220, 38, 38, 0.3); padding: 30px; border-radius: 12px; margin: 30px 0; border: 1px solid #dc2626;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; text-align: center;">
+                    <div>
+                      <div style="font-size: 2.5em; font-weight: bold; color: #dc2626;">${casualtyData ? casualtyData.gaza.killed.total.toLocaleString() : '54,677'}</div>
+                      <div style="font-size: 1.1em; color: #fca5a5;">Total Deaths</div>
+                    </div>
+                    <div>
+                      <div style="font-size: 2.5em; font-weight: bold; color: #dc2626;">${casualtyData ? casualtyData.gaza.killed.children.toLocaleString() : '18,000'}</div>
+                      <div style="font-size: 1.1em; color: #fca5a5;">Children Killed</div>
+                    </div>
+                  </div>
+                  <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(220, 38, 38, 0.5);">
+                    <div style="font-size: 1.8em; font-weight: bold; color: #dc2626;">${casualtyData ? casualtyData.gaza.injured.total.toLocaleString() : '125,530'}</div>
+                    <div style="font-size: 1.1em; color: #fca5a5;">Total Injured</div>
+                  </div>
                 </div>
-                <button onclick="this.parentElement.parentElement.remove()" style="
-                  background: #dc2626;
-                  color: white;
-                  padding: 12px 24px;
-                  border: none;
-                  border-radius: 6px;
-                  font-size: 1.1em;
-                  cursor: pointer;
-                  margin-top: 20px;
-                ">
-                  Understand the Reality
-                </button>
+                
+                <p style="font-size: 1.1em; line-height: 1.6; margin-bottom: 30px; color: #fbbf24; font-weight: 600;">
+                  This is what denial looks like: bureaucratic language masking systematic killing.
+                  The "Incident Classification System" was genocide in real-time.
+                </p>
+                
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                  <button onclick="this.parentElement.parentElement.parentElement.remove()" style="
+                    background: #dc2626;
+                    color: white;
+                    padding: 15px 30px;
+                    border: none;
+                    border-radius: 8px;
+                    font-size: 1.2em;
+                    font-weight: 600;
+                    cursor: pointer;
+                    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+                    transition: all 0.3s ease;
+                  " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    Face the Reality
+                  </button>
+                  <button onclick="shareGenocideAwareness()" style="
+                    background: transparent;
+                    color: #fca5a5;
+                    padding: 15px 30px;
+                    border: 2px solid #fca5a5;
+                    border-radius: 8px;
+                    font-size: 1.2em;
+                    font-weight: 600;
+                    cursor: pointer;
+                    transition: all 0.3s ease;
+                  " onmouseover="this.style.background='rgba(252, 165, 165, 0.1)'" onmouseout="this.style.background='transparent'">
+                    Share This
+                  </button>
+                </div>
               </div>
             </div>
           `;
           
           document.body.appendChild(revealElement);
+        }
+        
+        function shareGenocideAwareness() {
+          const shareText = `Gaza Genocide Reality: ${casualtyData ? casualtyData.gaza.killed.total.toLocaleString() : '54,677'} deaths, ${casualtyData ? casualtyData.gaza.killed.children.toLocaleString() : '18,000'} children killed. Experience the denial system at ${window.location.href}`;
+          
+          if (navigator.share) {
+            navigator.share({
+              title: 'Gaza Genocide Awareness',
+              text: shareText,
+              url: window.location.href
+            });
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareText).then(() => {
+              showDenialAlert('Reality link copied to clipboard');
+            });
+          } else {
+            showDenialAlert('Share manually: ' + window.location.href);
+          }
         }
         
         // Try to load the React app but keep fallback if it fails
