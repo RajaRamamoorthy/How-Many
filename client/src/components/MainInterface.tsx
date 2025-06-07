@@ -45,10 +45,9 @@ export default function MainInterface({
   const [toasts, setToasts] = useState<Array<{ id: string; message: string }>>([]);
   const [buttonStyle, setButtonStyle] = useState<any>({});
   const [backgroundStyle, setBackgroundStyle] = useState<any>({});
-  
-  const { message: satiricalMessage } = useDatabaseSatiricalMessages(progress);
 
   const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
+  const { message: satiricalMessage } = useDatabaseSatiricalMessages(Math.round(progress));
 
   // Progressive color changes: white → yellow → orange → red (20-100% progress)
   const getCounterColor = (progress: number) => {
@@ -84,8 +83,7 @@ export default function MainInterface({
   const handleIncrement = () => {
     if (!isLocked) {
       onIncrement();
-      const message = getSatiricalMessage(counter, casualtyData.totalCasualties);
-      addToast(message);
+      addToast(satiricalMessage);
     }
   };
 

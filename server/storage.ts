@@ -137,7 +137,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const today = new Date().toISOString().split('T')[0];
 
     // Generate messages for different progress levels with increasing darkness
@@ -146,32 +146,37 @@ export class DatabaseStorage implements IStorage {
     for (const level of progressLevels) {
       try {
         const darknessFactor = Math.floor(level / 20) + 1; // 1-6 scale
-        const prompt = `Generate exactly 5 dark satirical messages about genocide denial for progress level ${level}%. 
-        Darkness level: ${darknessFactor}/5 (where 5 is extremely dark).
+        const prompt = `Generate exactly 3 satirical messages about bureaucratic genocide denial for progress level ${level}%. 
         
         Requirements:
-        - Each message should be 1-2 sentences
-        - Satirical tone about bureaucratic genocide denial
-        - Format as JSON array of strings
-        - No explanatory text, just the array
+        - Each message 1-2 sentences maximum
         - Increasing darkness/intensity for higher progress levels
         - Focus on absurd bureaucratic euphemisms
+        - Return only a JSON array of strings, no other text
         
-        Example for level ${level}%: ["message1", "message2", "message3", "message4", "message5"]`;
+        Respond with only: ["message1", "message2", "message3"]`;
 
         const result = await model.generateContent(prompt);
-        const responseText = result.response.text();
+        const responseText = result.response.text().trim();
         
         let messages: string[];
         try {
+          // Try direct JSON parse first
           messages = JSON.parse(responseText);
         } catch {
-          // Fallback parsing if JSON is wrapped in markdown
-          const jsonMatch = responseText.match(/\[(.*?)\]/);
-          if (jsonMatch) {
-            messages = JSON.parse(`[${jsonMatch[1]}]`);
-          } else {
-            throw new Error('Failed to parse response');
+          try {
+            // Remove markdown code blocks if present
+            const cleanText = responseText.replace(/```json\s*|\s*```/g, '').trim();
+            messages = JSON.parse(cleanText);
+          } catch {
+            // Extract array from text
+            const arrayMatch = responseText.match(/\[[^\]]*\]/);
+            if (arrayMatch) {
+              messages = JSON.parse(arrayMatch[0]);
+            } else {
+              // Use fallback for this level
+              messages = [`Processing incidents at ${level}% threshold`, `Reviewing casualty classifications`, `System parameters adjusting`];
+            }
           }
         }
 
