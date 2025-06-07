@@ -340,7 +340,7 @@ export class MemStorage implements IStorage {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
       
-      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.min.json', {
+      const summaryResponse = await fetch('https://data.techforpalestine.org/api/v2/summary.json', {
         signal: controller.signal,
         headers: {
           'User-Agent': 'Mozilla/5.0 (compatible; HowManyApp/1.0)',
