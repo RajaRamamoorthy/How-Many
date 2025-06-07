@@ -12,10 +12,8 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   
-  // Relaxed CSP for development with Vite
-  if (process.env.NODE_ENV === 'development') {
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://replit.dev; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' ws: wss: https: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; form-action 'self';");
-  } else {
+  // No CSP in development mode to eliminate JavaScript execution blocks
+  if (process.env.NODE_ENV !== 'development') {
     res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';");
   }
   next();
