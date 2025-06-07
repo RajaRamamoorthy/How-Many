@@ -11,7 +11,7 @@ app.use((req, res, next) => {
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https: wss: https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';");
   next();
 });
 
@@ -69,13 +69,11 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // Use port 5000 as configured in workflow
-  const port = 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
+  // Use environment port or fallback to 5000
+  const port = process.env.PORT || 5000;
+  const host = process.env.NODE_ENV === "production" ? "0.0.0.0" : "0.0.0.0";
+  
+  server.listen(port, host, () => {
     log(`serving on port ${port}`);
   });
 })();
