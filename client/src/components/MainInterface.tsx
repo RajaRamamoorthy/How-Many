@@ -211,13 +211,19 @@ export default function MainInterface({
             <div className="text-center">
               <div className="text-sm text-corporate-600 mb-2">Current Assessment Level</div>
               <div 
-                className="text-6xl font-mono font-bold mb-4 transition-all duration-500"
+                key={`counter-${counter}`}
                 aria-live="polite"
                 aria-label={`Counter: ${counter.toLocaleString()}`}
                 style={{ 
+                  fontSize: '3.75rem',
+                  fontFamily: 'monospace',
+                  fontWeight: 'bold',
+                  marginBottom: '1rem',
                   color: counter < 5 ? '#1f2937' : counter < 15 ? '#eab308' : counter < 30 ? '#f97316' : counter < 50 ? '#ef4444' : '#b91c1c',
-                  textShadow: counter >= 5 ? `0 0 ${8 + counter}px currentColor` : 'none',
-                  transition: 'all 0.5s ease-in-out'
+                  textShadow: counter >= 5 ? `0 0 ${Math.min(20, 8 + counter)}px currentColor` : 'none',
+                  transition: 'all 0.5s ease-in-out',
+                  transform: counter >= 5 ? `scale(${1 + counter * 0.01})` : 'scale(1)',
+                  filter: counter >= 15 ? 'brightness(1.2)' : 'brightness(1)'
                 }}
               >
                 {counter.toLocaleString()}
