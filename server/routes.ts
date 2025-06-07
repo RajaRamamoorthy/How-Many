@@ -5,6 +5,12 @@ import { insertRevealEventSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Middleware to ensure API routes return JSON
+  app.use('/api/*', (req, res, next) => {
+    res.setHeader('Content-Type', 'application/json');
+    next();
+  });
+
   // Get live Tech For Palestine data with caching
   app.get("/api/now.json", async (req, res) => {
     try {
