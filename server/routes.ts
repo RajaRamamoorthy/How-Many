@@ -147,6 +147,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Satirical message endpoints
+  app.get("/api/satirical-message/:progressLevel", async (req, res) => {
+    try {
+      const progressLevel = parseInt(req.params.progressLevel);
+      if (isNaN(progressLevel) || progressLevel < 0 || progressLevel > 100) {
+        return res.status(400).json({ error: "Invalid progress level" });
+      }
+
+      // Check if today's batch exists, generate if not
+      const batchExists = await storage.checkIfTodaysBatchExists();
+      if (!batchExists) {
+        await storage.generateAndStoreDailySatiricalMessages();
+      }
+
+      const message = await storage.getSatiricalMessage(progressLevel);
+      res.json({ message: message || "Processing incident data..." });
+    } catch (error) {
+      console.error("Failed to get satirical message:", error);
+      res.status(500).json({ error: "Failed to get satirical message" });
+    }
+  });
+
+  app.post("/api/generate-daily-messages", async (req, res) => {
+    try {
+      await storage.generateAndStoreDailySatiricalMessages();
+      res.json({ success: true, message: "Daily messages generated successfully" });
+    } catch (error) {
+      console.error("Failed to generate daily messages:", error);
+      res.status(500).json({ error: "Failed to generate daily messages" });
+    }
+  });
+
   // Get anonymized reveal statistics
   app.get("/api/stats", async (req, res) => {
     try {

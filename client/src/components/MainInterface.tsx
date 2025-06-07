@@ -3,9 +3,31 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { BarChart3, Users, Plus, Lock, Shield, Eye, Infinity } from "lucide-react";
-import { CasualtyData } from "@shared/schema";
+import { TechForPalestineData } from "@shared/schema";
 import ToastNotification from "./ToastNotification";
-import { getSatiricalMessage } from "@/lib/satirical-messages";
+import { useDatabaseSatiricalMessages } from "@/hooks/use-database-satirical-messages";
+
+interface CasualtyData {
+  gaza: {
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
+  };
+  westBank: {
+    killed: {
+      total: number;
+    };
+  };
+  totalCasualties: number;
+  childCasualties: number;
+  lastUpdated: Date;
+  source: string;
+}
 
 interface MainInterfaceProps {
   casualtyData: CasualtyData;
@@ -21,8 +43,10 @@ export default function MainInterface({
   isLocked 
 }: MainInterfaceProps) {
   const [toasts, setToasts] = useState<Array<{ id: string; message: string }>>([]);
-  const [buttonStyle, setButtonStyle] = useState({});
-  const [backgroundStyle, setBackgroundStyle] = useState({});
+  const [buttonStyle, setButtonStyle] = useState<any>({});
+  const [backgroundStyle, setBackgroundStyle] = useState<any>({});
+  
+  const { message: satiricalMessage } = useDatabaseSatiricalMessages(progress);
 
   const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
 

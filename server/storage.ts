@@ -457,12 +457,12 @@ export class MemStorage implements IStorage {
     // In memory storage, we'll use static fallback messages
     const today = new Date().toISOString().split('T')[0];
     const staticMessages: SatiricalMessage[] = [
-      { id: 1, progressLevel: 0, message: "Starting casualty review process...", batchDate: today, createdAt: new Date().toISOString() },
-      { id: 2, progressLevel: 20, message: "Incidents being categorized as 'acceptable losses'", batchDate: today, createdAt: new Date().toISOString() },
-      { id: 3, progressLevel: 40, message: "Deaths reclassified as 'statistical anomalies'", batchDate: today, createdAt: new Date().toISOString() },
-      { id: 4, progressLevel: 60, message: "Casualties marked as 'collateral optimization'", batchDate: today, createdAt: new Date().toISOString() },
-      { id: 5, progressLevel: 80, message: "Fatalities approved as 'demographic adjustments'", batchDate: today, createdAt: new Date().toISOString() },
-      { id: 6, progressLevel: 100, message: "All deaths successfully bureaucratized", batchDate: today, createdAt: new Date().toISOString() }
+      { id: 1, progressLevel: 0, message: "Starting casualty review process...", batchDate: today, createdAt: new Date() },
+      { id: 2, progressLevel: 20, message: "Incidents being categorized as 'acceptable losses'", batchDate: today, createdAt: new Date() },
+      { id: 3, progressLevel: 40, message: "Deaths reclassified as 'statistical anomalies'", batchDate: today, createdAt: new Date() },
+      { id: 4, progressLevel: 60, message: "Casualties marked as 'collateral optimization'", batchDate: today, createdAt: new Date() },
+      { id: 5, progressLevel: 80, message: "Fatalities approved as 'demographic adjustments'", batchDate: today, createdAt: new Date() },
+      { id: 6, progressLevel: 100, message: "All deaths successfully bureaucratized", batchDate: today, createdAt: new Date() }
     ];
     
     this.satiricalMessagesStore.set(today, staticMessages);
