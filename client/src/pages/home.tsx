@@ -6,7 +6,7 @@ import MainInterface from "@/components/MainInterface";
 const COMPONENT_VERSION = Date.now();
 import GenocideReveal from "@/components/GenocideReveal";
 import FactPanel from "@/components/FactPanel";
-import { useCasualtyData } from "@/hooks/use-casualty-data";
+import { useCasualtyData, type CasualtyData } from "@/hooks/use-casualty-data";
 import { useGameState } from "@/hooks/use-game-state";
 
 export default function Home() {

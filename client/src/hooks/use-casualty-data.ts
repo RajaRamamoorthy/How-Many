@@ -1,32 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
-import { CasualtyData } from "@shared/schema";
+
+export interface CasualtyData {
+  gaza: {
+    killed: {
+      total: number;
+      children: number;
+      women: number;
+    };
+    injured: {
+      total: number;
+    };
+  };
+  westBank: {
+    killed: {
+      total: number;
+    };
+  };
+  totalCasualties: number;
+  childCasualties: number;
+  lastUpdated: Date;
+  source: string;
+}
 
 export function useCasualtyData() {
   return useQuery<CasualtyData>({
     queryKey: ["/api/casualty-data"],
     queryFn: async () => {
-      console.log("Fetching casualty data...");
-      try {
-        const response = await fetch("/api/casualty-data");
-        console.log("Response status:", response.status);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-        
-        const data = await response.json();
-        console.log("Received data:", data);
-        return data;
-      } catch (error) {
-        console.error("Fetch error:", error);
-        throw error;
+      const response = await fetch("/api/casualty-data");
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
+      
+      return response.json();
     },
-    staleTime: 0,
-    refetchInterval: false,
-    retry: 2,
-    retryDelay: 1000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: true,
+    staleTime: 5 * 60 * 1000,
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 }
