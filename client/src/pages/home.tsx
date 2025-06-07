@@ -152,7 +152,7 @@ export default function Home() {
 
       {showInterface && casualtyData && (
         <MainInterface
-          key={COMPONENT_VERSION}
+          key="main-interface"
           casualtyData={casualtyData}
           counter={counter}
           onIncrement={incrementCounter}
@@ -170,7 +170,7 @@ export default function Home() {
         <FactPanel
           onClose={handleCloseFactPanel}
           onRestart={handleRestart}
-          casualtyData={casualtyData}
+          casualtyData={casualtyData || undefined}
         />
       )}
     </>
