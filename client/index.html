@@ -166,36 +166,28 @@
   <body>
     <div id="root"></div>
     
-    <!-- Debug script to test basic execution -->
-    <script>
-      console.log("🔥 Basic script executing - timestamp:", Date.now());
+    <!-- Test module loading directly -->
+    <script type="module">
+      console.log("🔧 Testing module loading...");
       
-      // Test immediate execution
-      const root = document.getElementById('root');
-      if (root) {
-        root.innerHTML = '<div style="color: red; padding: 20px; background: #111;">BASIC SCRIPT WORKING - Loading React...</div>';
-        console.log("🔥 Root element updated immediately");
-      } else {
-        console.log("🔥 Root element not found immediately");
+      try {
+        import('/src/main.tsx').then(() => {
+          console.log("✅ Module imported successfully");
+        }).catch(err => {
+          console.error("❌ Module import failed:", err);
+          const root = document.getElementById('root');
+          if (root) {
+            root.innerHTML = `<div style="color: red; padding: 20px; background: #111;">
+              <h2>Module Loading Error</h2>
+              <p>Error: ${err.message}</p>
+              <p>Check browser console for details</p>
+            </div>`;
+          }
+        });
+      } catch (err) {
+        console.error("❌ Import syntax error:", err);
       }
-      
-      // Test DOM ready
-      document.addEventListener('DOMContentLoaded', () => {
-        console.log("🔥 DOM loaded - timestamp:", Date.now());
-        const rootAfterLoad = document.getElementById('root');
-        if (rootAfterLoad) {
-          rootAfterLoad.innerHTML = '<div style="color: yellow; padding: 20px; background: #111;">DOM LOADED - Starting React...</div>';
-          console.log("🔥 Root updated after DOM load");
-        }
-      });
-      
-      // Test window load
-      window.addEventListener('load', () => {
-        console.log("🔥 Window fully loaded - timestamp:", Date.now());
-      });
     </script>
-    
-    <script type="module" src="/src/main.tsx"></script>
     
     <!-- Service Worker Registration - PRODUCTION ONLY -->
     <script type="module">
