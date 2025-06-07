@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import ContentWarningModal from "@/components/ContentWarningModal";
-import MainInterface from "@/components/MainInterface";
-import GenocideReveal from "@/components/GenocideReveal";
+import UpdatedMainInterface from "@/components/UpdatedMainInterface";
+import UpdatedGenocideReveal from "@/components/UpdatedGenocideReveal";
 import FactPanel from "@/components/FactPanel";
 import { useCasualtyData } from "@/hooks/use-casualty-data";
 import { useGameState } from "@/hooks/use-game-state";
@@ -104,7 +104,7 @@ export default function Home() {
       )}
 
       {showInterface && casualtyData && (
-        <MainInterface
+        <UpdatedMainInterface
           casualtyData={casualtyData}
           counter={counter}
           onIncrement={incrementCounter}
@@ -113,7 +113,7 @@ export default function Home() {
       )}
 
       {showGenocide && (
-        <GenocideReveal
+        <UpdatedGenocideReveal
           onShowFactPanel={handleShowFactPanel}
         />
       )}
