@@ -65,12 +65,12 @@ export default function Home() {
 
   if (isLoading && !casualtyData) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-corporate-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-corporate-600 mx-auto mb-4"></div>
-          <p className="text-corporate-600">Loading current data...</p>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ animation: 'spin 1s linear infinite', borderRadius: '50%', height: '32px', width: '32px', border: '2px solid #4b5563', borderTopColor: 'transparent', margin: '0 auto 16px' }}></div>
+          <p style={{ color: '#4b5563' }}>Loading current data...</p>
           {error && (
-            <p className="text-red-600 mt-2 text-sm">
+            <p style={{ color: '#dc2626', marginTop: '8px', fontSize: '14px' }}>
               Connection issue detected. Retrying...
             </p>
           )}
