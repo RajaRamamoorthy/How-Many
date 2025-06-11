@@ -215,11 +215,11 @@ export class MemStorage implements IStorage {
       }
 
       // Parse infrastructure data with safe access
-      const schools = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('school'))?.count || 625;
-      const hospitals = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('hospital'))?.count || 36;
-      const mosques = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('mosque'))?.count || 600;
-      const churches = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('church'))?.count || 3;
-      const homes = infrastructureData.find(item => item.type && (item.type.toLowerCase().includes('home') || item.type.toLowerCase().includes('housing')))?.count || 200000;
+      const schools = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('school'))?.count ?? 625;
+      const hospitals = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('hospital'))?.count ?? 36;
+      const mosques = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('mosque'))?.count ?? 600;
+      const churches = infrastructureData.find(item => item.type && item.type.toLowerCase().includes('church'))?.count ?? 3;
+      const homes = infrastructureData.find(item => item.type && (item.type.toLowerCase().includes('home') || item.type.toLowerCase().includes('housing')))?.count ?? 200000;
 
       const data: InsertInfrastructureDamage = {
         schools,
