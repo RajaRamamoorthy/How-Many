@@ -1,0 +1,20 @@
+{
+  "name": "HOW MANY MORE? - Gaza Genocide Classification Tool",
+  "short_name": "How Many More",
+  "description": "Interactive tool that challenges users to reclassify mass killing as acceptable losses through dark comedy clicker mechanics, powered by authentic live data from Tech For Palestine.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#B00020",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "news", "social"],
+  "lang": "en-US"
+}
