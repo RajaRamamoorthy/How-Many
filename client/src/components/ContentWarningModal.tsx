@@ -1,4 +1,4 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
@@ -11,6 +11,7 @@ export default function ContentWarningModal({ onAccept, onReject }: ContentWarni
   return (
     <Dialog open={true}>
       <DialogContent className="max-w-md">
+        <DialogTitle className="sr-only">Content Warning</DialogTitle>
         <div className="text-center">
           <div className="mb-4">
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-2" />
