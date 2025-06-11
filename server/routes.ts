@@ -340,6 +340,22 @@ Write 10 diverse factual one-line statements (≤90 chars each) about civilian i
     });
   });
 
+  // Game interaction logging endpoint (for analytics)
+  app.post("/api/game-interaction", async (req, res) => {
+    try {
+      // Simple analytics logging - could be enhanced with proper validation
+      const { sessionId, clickCount, completed } = req.body;
+      
+      // In a real implementation, you might log this to analytics
+      console.log(`Game interaction: Session ${sessionId}, Clicks: ${clickCount}, Completed: ${completed}`);
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error logging game interaction:", error);
+      res.status(500).json({ error: "Failed to log interaction" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

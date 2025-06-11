@@ -55,3 +55,14 @@ export type InfrastructureDamage = typeof infrastructureDamage.$inferSelect;
 export type InsertInfrastructureDamage = z.infer<typeof insertInfrastructureDamageSchema>;
 export type RevealEvent = typeof revealEvents.$inferSelect;
 export type InsertRevealEvent = z.infer<typeof insertRevealEventSchema>;
+
+// Frontend casualty data interface
+export interface CasualtyData {
+  totalCasualties: number;
+  childCasualties: number;
+  gazaKilled: number;
+  westBankKilled: number;
+  gazaInjured: number;
+  lastUpdated: Date;
+  source: string;
+}
