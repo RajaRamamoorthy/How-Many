@@ -47,7 +47,7 @@ Tech For Palestine maintains comprehensive, verified datasets on the humanitaria
 - **Genocide Threshold Education**: Legal framework explaining "in whole or in part"
 - **Share Functionality**: UTM-tracked sharing with genocide classification results
 - **Analytics Integration**: Google Analytics 4 event tracking for user engagement
-- **Internationalization**: Multi-language support (English, Arabic, Spanish, French)
+- **Internationalization**: Multi-language support (English, Arabic, Hebrew, Spanish, French, German)
 
 ## Technical Implementation
 
