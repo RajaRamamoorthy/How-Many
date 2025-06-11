@@ -64,11 +64,15 @@ export class MemStorage implements IStorage {
   private revealEvents: Map<number, RevealEvent>;
   private currentId: number;
   private eventId: number;
+  private lastTechApiFailure: Date | null;
+  private lastInfraApiFailure: Date | null;
 
   constructor() {
     this.revealEvents = new Map();
     this.currentId = 1;
     this.eventId = 1;
+    this.lastTechApiFailure = null;
+    this.lastInfraApiFailure = null;
     
     // Initialize with fallback data based on actual Tech For Palestine structure
     this.techForPalestineDataStore = {
@@ -136,10 +140,15 @@ export class MemStorage implements IStorage {
   }
 
   async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
+    const cooldown = 10 * 60 * 1000; // 10 minutes
+    if (this.lastTechApiFailure && Date.now() - this.lastTechApiFailure.getTime() < cooldown && this.techForPalestineDataStore) {
+      console.warn('Serving cached Tech For Palestine data');
+      return this.techForPalestineDataStore;
+    }
     try {
       // Fetch summary data from Tech For Palestine with timeout
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
       
       const summaryResponse = await fetch('https://data.techforpalestine.org/api/v3/summary.min.json', {
         signal: controller.signal,
@@ -177,12 +186,14 @@ export class MemStorage implements IStorage {
         lastUpdate: data.lastDailyUpdate
       });
 
+      this.lastTechApiFailure = null;
       return this.updateTechForPalestineData(data);
     } catch (error) {
       console.error('Failed to fetch Tech For Palestine data:', error);
+      this.lastTechApiFailure = new Date();
       // Return cached data if available, otherwise throw
       if (this.techForPalestineDataStore) {
-        console.log('Using cached Tech For Palestine data');
+        console.warn('Serving cached Tech For Palestine data');
         return this.techForPalestineDataStore;
       }
       throw error;
@@ -190,8 +201,15 @@ export class MemStorage implements IStorage {
   }
 
   async fetchLatestInfrastructureData(): Promise<InfrastructureDamage> {
+    const cooldown = 10 * 60 * 1000; // 10 minutes
+    if (this.lastInfraApiFailure && Date.now() - this.lastInfraApiFailure.getTime() < cooldown && this.infrastructureDamageStore) {
+      console.warn('Serving cached infrastructure data');
+      return this.infrastructureDamageStore;
+    }
     try {
-      const response = await fetch('https://data.techforpalestine.org/api/v3/infrastructure-damaged.min.json');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const response = await fetch('https://data.techforpalestine.org/api/v3/infrastructure-damaged.min.json', { signal: controller.signal });
       if (!response.ok) {
         throw new Error(`Infrastructure API error: ${response.status}`);
       }
@@ -230,11 +248,14 @@ export class MemStorage implements IStorage {
         lastUpdated: new Date().toISOString().split('T')[0], // Today's date
       };
 
+      this.lastInfraApiFailure = null;
       return this.updateInfrastructureDamage(data);
     } catch (error) {
       console.error('Failed to fetch infrastructure data:', error);
+      this.lastInfraApiFailure = new Date();
       // Return cached data if available
       if (this.infrastructureDamageStore) {
+        console.warn('Serving cached infrastructure data');
         return this.infrastructureDamageStore;
       }
       throw error;
