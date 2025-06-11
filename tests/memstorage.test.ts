@@ -45,4 +45,19 @@ describe('MemStorage.fetchLatestTechForPalestineData', () => {
     expect(result.gazaKilledTotal).toBe(summaryResponse.gaza.killed.total);
     expect(result.westBankKilledTotal).toBe(summaryResponse.west_bank.killed.total);
   });
+
+  it('returns cached data when fetch fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('fail')));
+    const cached = await storage.fetchLatestTechForPalestineData();
+    expect(cached).toBeDefined();
+  });
+
+  it('skips network call after a recent failure', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('fail'));
+    vi.stubGlobal('fetch', fetchMock);
+    await storage.fetchLatestTechForPalestineData();
+    fetchMock.mockClear();
+    await storage.fetchLatestTechForPalestineData();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
