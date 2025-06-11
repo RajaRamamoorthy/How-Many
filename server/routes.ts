@@ -70,6 +70,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get raw casualty data
+  app.get("/api/casualty-data", async (req, res) => {
+    try {
+      const data = await storage.fetchLatestTechForPalestineData();
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching casualty data:", error);
+      const cached = await storage.getTechForPalestineData();
+      if (cached) {
+        res.status(202).json(cached);
+      } else {
+        res.status(503).json({
+          message: "Casualty data temporarily unavailable",
+          error: "SERVICE_UNAVAILABLE",
+        });
+      }
+    }
+  });
+
   // Get infrastructure damage data
   app.get("/api/infrastructure", async (req, res) => {
     try {
