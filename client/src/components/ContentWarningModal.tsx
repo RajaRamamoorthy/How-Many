@@ -1,4 +1,4 @@
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, ExternalLink } from "lucide-react";
 
@@ -12,6 +12,9 @@ export default function ContentWarningModal({ onAccept, onReject }: ContentWarni
     <Dialog open={true}>
       <DialogContent className="max-w-md">
         <DialogTitle className="sr-only">Content Warning</DialogTitle>
+        <DialogDescription className="sr-only">
+          This interactive tool addresses real-world violence and loss of life involving casualties of war, dark humor, and discussion of genocide and human rights.
+        </DialogDescription>
         <div className="text-center">
           <div className="mb-4">
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-2" />
