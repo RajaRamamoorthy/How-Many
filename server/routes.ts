@@ -70,6 +70,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get casualty data in the format expected by the frontend hooks
+  app.get("/api/casualty-data", async (req, res) => {
+    try {
+      res.set({
+        'Cache-Control': 's-maxage=3600, stale-while-revalidate=1800',
+        'Content-Type': 'application/json',
+      });
+
+      const data = await storage.fetchLatestTechForPalestineData();
+      const totalCasualties = data.gazaKilledTotal + data.westBankKilledTotal;
+      
+      res.json({
+        totalCasualties,
+        childCasualties: data.gazaKilledChildren,
+        gazaKilled: data.gazaKilledTotal,
+        westBankKilled: data.westBankKilledTotal,
+        gazaInjured: data.gazaInjuredTotal,
+        lastUpdated: new Date(data.lastDailyUpdate),
+        source: "Tech For Palestine",
+      });
+    } catch (error) {
+      console.error("Error fetching casualty data:", error);
+      
+      // Try to return cached data
+      const cachedData = await storage.getTechForPalestineData();
+      if (cachedData) {
+        const totalCasualties = cachedData.gazaKilledTotal + cachedData.westBankKilledTotal;
+        res.status(202).json({
+          totalCasualties,
+          childCasualties: cachedData.gazaKilledChildren,
+          gazaKilled: cachedData.gazaKilledTotal,
+          westBankKilled: cachedData.westBankKilledTotal,
+          gazaInjured: cachedData.gazaInjuredTotal,
+          lastUpdated: new Date(cachedData.lastDailyUpdate),
+          source: "Tech For Palestine (cached)",
+        });
+      } else {
+        res.status(503).json({ 
+          message: "Casualty data temporarily unavailable",
+          error: "SERVICE_UNAVAILABLE" 
+        });
+      }
+    }
+  });
+
   // Get infrastructure damage data
   app.get("/api/infrastructure", async (req, res) => {
     try {
