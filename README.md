@@ -104,6 +104,14 @@ npm install
 npm run dev
 ```
 
+### Running Tests
+
+Execute the Vitest suite with:
+
+```bash
+npm test
+```
+
 The application will be available at `http://localhost:5000`
 
 ### Environment Variables
