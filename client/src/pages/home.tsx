@@ -12,7 +12,9 @@ export default function Home() {
   const [showGenocide, setShowGenocide] = useState(false);
   const [showFactPanel, setShowFactPanel] = useState(false);
   
-  const { data: casualtyData, isLoading, error } = useCasualtyData();
+  const { data: casualtyData, isLoading, error, isError, isFetching } = useCasualtyData();
+  
+  console.log('Query state:', { isLoading, isError, isFetching, hasData: !!casualtyData, error });
   const { 
     counter, 
     incrementCounter, 
@@ -61,12 +63,17 @@ export default function Home() {
     }
   }, [isGameLocked, showInterface]);
 
-  if (isLoading) {
+  if (isLoading && !casualtyData) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-corporate-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-corporate-600 mx-auto mb-4"></div>
           <p className="text-corporate-600">Loading current data...</p>
+          {error && (
+            <p className="text-red-600 mt-2 text-sm">
+              Connection issue detected. Retrying...
+            </p>
+          )}
         </div>
       </div>
     );
