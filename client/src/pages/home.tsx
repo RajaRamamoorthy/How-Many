@@ -92,9 +92,9 @@ export default function Home() {
         />
       )}
 
-      {showInterface && casualtyData && (
+      {showInterface && (
         <MainInterface
-          casualtyData={casualtyData}
+          casualtyData={effectiveCasualtyData}
           counter={counter}
           onIncrement={incrementCounter}
           isLocked={isGameLocked}
@@ -111,7 +111,7 @@ export default function Home() {
         <FactPanel
           onClose={handleCloseFactPanel}
           onRestart={handleRestart}
-          casualtyData={casualtyData}
+          casualtyData={effectiveCasualtyData}
         />
       )}
     </>
