@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "description": "Aid convoy struck near Rafah",
+    "civilianImpact": "Multiple families displaced, injuries reported"
+  },
+  {
+    "id": 2,
+    "description": "Residential tower collapsed after shelling",
+    "civilianImpact": "Dozens left homeless"
+  },
+  {
+    "id": 3,
+    "description": "School building hit during classes",
+    "civilianImpact": "Children wounded, classes suspended"
+  }
+]
