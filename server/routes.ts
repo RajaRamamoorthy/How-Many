@@ -269,6 +269,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Gemini-powered denial euphemism generator
+  app.get('/api/euphemism', async (req, res) => {
+    try {
+      if (!process.env.GEMINI_API_KEY) {
+        throw new Error('GEMINI_API_KEY not configured');
+      }
+
+      const { GoogleGenerativeAI } = await import('@google/generative-ai');
+      const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+
+      const prompt =
+        'Generate one dark satirical euphemism (<=90 characters) that mocks bureaucracy denying genocide. Never mention victims; target only bureaucratic semantics. Return plain text.';
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text().replace(/[<>&"']/g, '').trim().slice(0, 90);
+
+      if (!text || text.length < 5) {
+        throw new Error('Invalid response');
+      }
+
+      res.json({ line: text });
+    } catch (error) {
+      console.error('Gemini euphemism API error:', error);
+      res.status(503).json({
+        error: 'fallback',
+        message: 'AI-generated euphemism temporarily unavailable'
+      });
+    }
+  });
+
   // Cached infrastructure facts to prevent duplicates and reduce API calls
   let infrastructureFeedCache: string[] = [];
   let lastInfrastructureFetch = 0;
@@ -336,7 +368,14 @@ Write 10 diverse factual one-line statements (≤90 chars each) about civilian i
       status: "healthy",
       timestamp: new Date().toISOString(),
       service: "how-many-tech-for-palestine",
-      endpoints: ["/api/now.json", "/api/infrastructure", "/api/stats", "/api/quip", "/api/infrastructure-feed"]
+      endpoints: [
+        "/api/now.json",
+        "/api/infrastructure",
+        "/api/stats",
+        "/api/quip",
+        "/api/euphemism",
+        "/api/infrastructure-feed"
+      ]
     });
   });
 

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Router, Route, Switch } from 'wouter';
 import Home from './pages/home';
+import DenialSimulator from './pages/denial-simulator';
 import NotFound from './pages/not-found';
 import './lib/i18n';
 
@@ -20,6 +21,7 @@ export default function App() {
       <Router>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/denial" component={DenialSimulator} />
           <Route component={NotFound} />
         </Switch>
       </Router>
