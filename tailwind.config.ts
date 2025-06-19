@@ -103,10 +103,21 @@ export default {
             height: "0",
           },
         },
+        shake: {
+          '0%,100%': { transform: 'translateX(0)' },
+          '25%': { transform: 'translateX(-2px)' },
+          '75%': { transform: 'translateX(2px)' },
+        },
+        'pulse-slow': {
+          '0%,100%': { opacity: '1' },
+          '50%': { opacity: '.5' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        shake: 'shake 0.05s linear',
+        'pulse-slow': 'pulse-slow 10s ease-in-out infinite',
       },
     },
   },
