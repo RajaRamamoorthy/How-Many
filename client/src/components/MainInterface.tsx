@@ -83,7 +83,7 @@ export default function MainInterface({
         background: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)',
       });
     }
-  }, [counter, casualtyData.totalCasualties]);
+  }, [counter]);
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat('en-US', {

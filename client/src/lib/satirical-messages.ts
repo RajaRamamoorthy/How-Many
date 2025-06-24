@@ -69,8 +69,8 @@ const realityFacts = [
   "Children found buried alive in rubble days later"
 ];
 
-export function getSatiricalMessage(currentCount: number, totalCasualties: number): string {
-  const progression = currentCount / totalCasualties;
+export function getSatiricalMessage(currentCount: number, maxClicks: number = 20): string {
+  const progression = currentCount / maxClicks;
   
   // Use increasingly absurd messages as we approach the threshold
   if (progression >= 1) {

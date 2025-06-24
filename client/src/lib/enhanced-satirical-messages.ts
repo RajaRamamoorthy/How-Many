@@ -1,8 +1,8 @@
 // Enhanced satirical message system with Gemini AI integration and progressive stage mechanics
 
 // Stage-based button text for progressive mechanics
-export function getStageButtonText(currentCount: number, totalCasualties: number, t?: any): string {
-  const progress = currentCount / totalCasualties;
+export function getStageButtonText(currentCount: number, maxClicks: number = 20, t?: any): string {
+  const progress = currentCount / maxClicks;
   
   if (!t) {
     // Fallback to English if no translation function provided
@@ -33,7 +33,7 @@ export function getStageButtonText(currentCount: number, totalCasualties: number
 }
 
 // Get stage-based visual effects
-export function getStageEffects(currentCount: number, totalCasualties: number): {
+export function getStageEffects(currentCount: number, maxClicks: number = 20): {
   stage: number;
   darkeningLevel: number;
   glowEffect: boolean;
@@ -41,7 +41,7 @@ export function getStageEffects(currentCount: number, totalCasualties: number): 
   sirenSound: boolean;
   bloodRedToast: boolean;
 } {
-  const progress = currentCount / totalCasualties;
+  const progress = currentCount / maxClicks;
   
   if (progress >= 1.0) {
     return { stage: 6, darkeningLevel: 9, glowEffect: true, crackEffect: true, sirenSound: true, bloodRedToast: true };
@@ -76,7 +76,7 @@ let geminiQuipsCache: string[] = [];
 let lastFetchTime = 0;
 const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
 
-export async function getSatiricalMessage(currentCount: number, totalCasualties: number): Promise<string> {
+export async function getSatiricalMessage(currentCount: number, maxClicks: number = 20): Promise<string> {
   // Try to use fresh Gemini-generated content once per session
   const now = Date.now();
   if (geminiQuipsCache.length === 0 && (now - lastFetchTime) > CACHE_DURATION) {
