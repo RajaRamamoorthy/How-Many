@@ -71,16 +71,16 @@ export const trackMainCTA = (currentCount: number, progress: number, buttonText:
     progress_percentage: progress,
     denial_stage: Math.floor(progress / 10),
     button_text: buttonText,
-    casualties_dismissed: Math.floor((progress / 100) * totalCasualties)
+    casualties_dismissed: Math.floor((progress / 20) * totalCasualties)
   });
   
-  // Track milestone events
-  if (progress === 10) trackEvent('milestone_10_percent', 'progress', 'denial_progress');
-  if (progress === 25) trackEvent('milestone_25_percent', 'progress', 'denial_progress');
-  if (progress === 50) trackEvent('milestone_50_percent', 'progress', 'denial_progress');
-  if (progress === 75) trackEvent('milestone_75_percent', 'progress', 'denial_progress');
-  if (progress === 90) trackEvent('milestone_90_percent', 'progress', 'denial_progress');
-  if (progress === 100) trackEvent('genocide_classification_complete', 'completion', 'genocide_classification');
+  // Track milestone events (for 20-click system where progress = currentCount)
+  const progressPercent = (progress / 20) * 100;
+  if (progress === 5) trackEvent('milestone_25_percent', 'progress', 'denial_progress');
+  if (progress === 10) trackEvent('milestone_50_percent', 'progress', 'denial_progress');
+  if (progress === 15) trackEvent('milestone_75_percent', 'progress', 'denial_progress');
+  if (progress === 18) trackEvent('milestone_90_percent', 'progress', 'denial_progress');
+  if (progress === 20) trackEvent('genocide_classification_complete', 'completion', 'genocide_classification');
 };
 
 // Track denial button clicks (backwards compatibility)
