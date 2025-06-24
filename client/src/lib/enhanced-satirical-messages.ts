@@ -97,7 +97,7 @@ export async function getSatiricalMessage(currentCount: number, maxClicks: numbe
   }
   
   // Fallback to static messages with stage progression
-  const progression = currentCount / totalCasualties;
+  const progression = currentCount / maxClicks;
   const staticMessages = getStaticFallbackMessages();
   
   if (progression >= 1) {

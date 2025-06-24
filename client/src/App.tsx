@@ -264,8 +264,8 @@ function GenocideGauge() {
     onError: (error) => console.warn('Failed to log reveal event:', error),
   });
 
-  // Calculate threshold for 1% progress per click (100 clicks total)
-  const totalThreshold = 100;
+  // Calculate threshold for 5% progress per click (20 clicks total)
+  const totalThreshold = 20;
 
   // Initialize Google Analytics
   useEffect(() => {
@@ -333,7 +333,7 @@ function GenocideGauge() {
       trackTooltipInteraction('clicked');
     }
 
-    // Single increment per click (1% progress each)
+    // Single increment per click (5% progress each)
     const delta = 1;
     const newCounter = virtualCounter + delta;
     setVirtualCounter(newCounter);
@@ -554,7 +554,7 @@ function GenocideGauge() {
                 marginBottom: '1rem'
               }}>
                 {t('denialConsole.livesFormat', {
-                  dismissed: Math.floor((virtualCounter / 100) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString(),
+                  dismissed: Math.floor((virtualCounter / 20) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString(),
                   total: techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609',
                   percent: virtualCounter.toFixed(0)
                 })}
