@@ -24,7 +24,7 @@ export default function MainInterface({
   const [buttonStyle, setButtonStyle] = useState({});
   const [backgroundStyle, setBackgroundStyle] = useState({});
 
-  const progress = Math.min((counter / casualtyData.totalCasualties) * 100, 100);
+  const progress = Math.min((counter / 20) * 100, 100);
 
   const addToast = (message: string) => {
     const id = Math.random().toString(36).substr(2, 9);
@@ -43,14 +43,14 @@ export default function MainInterface({
   const handleIncrement = () => {
     if (!isLocked) {
       onIncrement();
-      const message = getSatiricalMessage(counter, casualtyData.totalCasualties);
+      const message = getSatiricalMessage(counter, 20);
       addToast(message);
     }
   };
 
   // Update visual progression based on counter
   useEffect(() => {
-    const progression = counter / casualtyData.totalCasualties;
+    const progression = counter / 20;
     
     // Button styling progression
     if (progression > 0.9) {

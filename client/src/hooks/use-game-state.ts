@@ -53,5 +53,6 @@ export function useGameState(threshold: number) {
     isGameLocked,
     incrementCounter,
     resetGame,
+    maxClicks: MAX_CLICKS,
   };
 }

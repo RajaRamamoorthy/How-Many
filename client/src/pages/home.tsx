@@ -17,8 +17,9 @@ export default function Home() {
     counter, 
     incrementCounter, 
     isGameLocked, 
-    resetGame 
-  } = useGameState(casualtyData?.totalCasualties || 54607);
+    resetGame,
+    maxClicks 
+  } = useGameState();
 
   const handleWarningAccept = () => {
     setShowWarning(false);
