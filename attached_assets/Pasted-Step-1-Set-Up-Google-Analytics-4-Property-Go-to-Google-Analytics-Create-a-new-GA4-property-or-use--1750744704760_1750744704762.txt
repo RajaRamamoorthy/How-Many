@@ -1,0 +1,73 @@
+Step 1: Set Up Google Analytics 4 Property
+
+Go to Google Analytics
+Create a new GA4 property or use an existing one
+Get your Measurement ID (format: G-XXXXXXXXXX)
+
+Step 2: Configure Environment Variable in Replit
+
+In your Replit project, click on the "Secrets" tab (lock icon in sidebar)
+Add a new secret:
+
+Key: VITE_GA_MEASUREMENT_ID
+Value: Your GA4 Measurement ID (e.g., G-XXXXXXXXXX)
+
+
+
+Step 3: Initialize Analytics in Your Main App
+Add this to your main App component or entry point:
+tsximport { useEffect } from 'react';
+import { initGA } from './lib/analytics';
+import { useAnalytics } from './hooks/use-analytics';
+
+function App() {
+  // Initialize GA4 on app start
+  useEffect(() => {
+    initGA();
+  }, []);
+
+  // Enable automatic page view tracking
+  useAnalytics();
+
+  return (
+    // Your app content
+  );
+}
+Step 4: Verify Setup
+
+Check Browser Console: Look for any GA4 warnings or errors
+Use GA4 Debug Mode: Add ?debug_mode=true to your Replit URL
+Real-time Reports: Check Google Analytics Real-time reports to see if events are coming through
+
+Step 5: Test Event Tracking
+Your code already includes comprehensive event tracking. Test these functions:
+tsximport { trackEvent, trackMainCTA, trackLanguageChange } from './lib/analytics';
+
+// Test basic event
+trackEvent('test_event', 'testing', 'replit_setup');
+
+// Test main CTA tracking
+trackMainCTA(50, 25, 'Continue', 1000);
+
+// Test language tracking
+trackLanguageChange('en');
+Important Notes
+
+Environment Variables: Make sure VITE_GA_MEASUREMENT_ID is set in Replit Secrets
+HTTPS Required: GA4 only works on HTTPS (Replit provides this automatically)
+Ad Blockers: Some users may have ad blockers that prevent GA4 from loading
+Privacy: Consider adding a privacy notice about analytics tracking
+
+Troubleshooting
+Analytics not working?
+
+Check if VITE_GA_MEASUREMENT_ID is correctly set in Replit Secrets
+Verify the Measurement ID format (G-XXXXXXXXXX)
+Check browser console for errors
+Ensure the GA4 property is properly configured in Google Analytics
+
+Events not showing?
+
+GA4 can take 24-48 hours to show in standard reports
+Use Real-time reports for immediate verification
+Check that gtag is properly loaded in browser dev tools
