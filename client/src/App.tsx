@@ -556,7 +556,7 @@ function GenocideGauge() {
                 {t('denialConsole.livesFormat', {
                   dismissed: Math.floor((virtualCounter / 20) * (techForPalestineData ? techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total : 55609)).toLocaleString(),
                   total: techForPalestineData ? (techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total).toLocaleString() : '55,609',
-                  percent: virtualCounter.toFixed(0)
+                  percent: ((virtualCounter / totalThreshold) * 100).toFixed(0)
                 })}
               </div>
             </div>
