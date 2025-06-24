@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
-import { QueryClient, QueryClientProvider, useQuery, useMutation } from '@tanstack/react-query';
+import { useState, useRef, useEffect } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
@@ -51,13 +52,13 @@ async function fetchTechForPalestineData(): Promise<TechForPalestineData> {
       },
       cache: 'no-cache'
     });
-    
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-    
+
     const data = await response.json();
-    
+
     // Transform backend data to frontend interface
     return {
       gaza: {
@@ -146,7 +147,7 @@ function GenocideReveal({
   const handleShare = async () => {
     const totalCasualties = techForPalestineData.gaza.killed.total + techForPalestineData.westBank.killed.total;
     const shareUrl = `${window.location.origin}/?utm_source=Share&utm_medium=genocide_reveal&utm_campaign=classification_complete&casualties=${totalCasualties}`;
-    
+
     try {
       await navigator.clipboard.writeText(shareUrl);
       trackShareButton('clipboard', totalCasualties);
@@ -166,7 +167,7 @@ function GenocideReveal({
         <p className="reveal-text">
           The legal threshold has been exceeded. The denial protocol has failed.
         </p>
-        
+
         <div className="reveal-article">
           <h3>UN Convention on Genocide - Article II</h3>
           <blockquote>
@@ -175,20 +176,20 @@ function GenocideReveal({
             as such: (a) Killing members of the group..."
           </blockquote>
         </div>
-        
+
         <p className="reveal-text">
           <strong>Gaza: {techForPalestineData.gaza.killed.total.toLocaleString()} killed</strong> • 
           <strong> {techForPalestineData.gaza.killed.children.toLocaleString()} children</strong>
           <br />
           <strong>West Bank: {techForPalestineData.westBank.killed.total.toLocaleString()} killed</strong>
         </p>
-        
+
         <p className="reveal-text" style={{ fontSize: '1rem', marginTop: '2rem' }}>
           The scale and intensity of killing in Gaza and West Bank is unprecedented.
           <br />
           International law does not require complete extermination.
         </p>
-        
+
         <button className="reveal-button" onClick={handleShare}>
           Share if *one* was already too many
         </button>
@@ -279,7 +280,7 @@ function GenocideGauge() {
   // Update satirical message
   useEffect(() => {
     if (!techForPalestineData) return;
-    
+
     const updateMessage = async () => {
       try {
         const message = await getSatiricalMessage(virtualCounter, totalThreshold);
@@ -297,10 +298,10 @@ function GenocideGauge() {
   // Progressive darkening effect
   useEffect(() => {
     if (!techForPalestineData) return;
-    
+
     const progression = virtualCounter / totalThreshold;
     const darkeningLevel = Math.floor(progression * 9);
-    
+
     // Remove all darkening classes from body
     for (let i = 1; i <= 9; i++) {
       document.body.classList.remove(`darkening-${i}`);
@@ -403,7 +404,7 @@ function GenocideGauge() {
     // Check if we've reached the threshold
     if (newCounter >= totalThreshold) {
       setButtonShattered(true);
-      
+
       // Log the reveal event
       revealMutation.mutate({
         sessionId,
@@ -575,7 +576,7 @@ function GenocideGauge() {
                   {t('denialConsole.clickHere', 'Click here')}
                 </div>
               )}
-              
+
               <button
                 ref={buttonRef}
                 className={`denial-button ${buttonShattered ? 'shattered' : ''}`}
