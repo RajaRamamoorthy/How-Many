@@ -25,7 +25,7 @@ app.use((req, res, next) => {
     res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate'); // 24 hours
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Last-Modified', new Date().toUTCString());
-    res.setHeader('X-Robots-Tag', 'noindex'); // Sitemap shouldn't be indexed itself
+    // Note: No X-Robots-Tag needed for sitemaps - Google needs to read them
   } else if (path === '/robots.txt') {
     // Robots.txt: Long cache for crawlers  
     res.setHeader('Cache-Control', 'public, max-age=86400');

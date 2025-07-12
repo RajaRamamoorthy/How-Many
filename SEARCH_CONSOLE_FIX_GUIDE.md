@@ -36,7 +36,7 @@
 if (path === '/sitemap.xml') {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
-  res.setHeader('X-Robots-Tag', 'noindex'); // Sitemap shouldn't be indexed
+  // Note: No X-Robots-Tag for sitemaps - Google needs to read them
 }
 ```
 
@@ -180,4 +180,5 @@ Sitemap: https://howmanymore.xyz/sitemap.xml
 ---
 
 **Status**: ✅ All technical fixes implemented and ready for Google Search Console re-submission.
+**Critical Fix**: Removed X-Robots-Tag: noindex header from sitemap.xml (was blocking indexing)
 **Expected Resolution**: 24-48 hours for sitemap recognition, 1-2 weeks for full indexing improvement.
