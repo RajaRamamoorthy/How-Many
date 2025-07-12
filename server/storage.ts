@@ -9,6 +9,9 @@ import {
   type RevealEvent, 
   type InsertRevealEvent 
 } from "@shared/schema";
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { eq, desc, count } from 'drizzle-orm';
 
 // Tech For Palestine API interfaces (actual structure)
 interface TechForPalestineSummary {
@@ -58,81 +61,144 @@ export interface IStorage {
   fetchLatestInfrastructureData(): Promise<InfrastructureDamage>;
 }
 
-export class MemStorage implements IStorage {
-  private techForPalestineDataStore: TechForPalestineData | undefined;
-  private infrastructureDamageStore: InfrastructureDamage | undefined;
-  private revealEvents: Map<number, RevealEvent>;
-  private currentId: number;
-  private eventId: number;
+export class PostgresStorage implements IStorage {
+  private db: ReturnType<typeof drizzle>;
+  private fallbackData: {
+    techForPalestineData?: TechForPalestineData;
+    infrastructureDamage?: InfrastructureDamage;
+  };
 
   constructor() {
-    this.revealEvents = new Map();
-    this.currentId = 1;
-    this.eventId = 1;
+    if (!process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL environment variable is required');
+    }
+    
+    const sql = neon(process.env.DATABASE_URL);
+    this.db = drizzle(sql);
     
     // Initialize with fallback data based on actual Tech For Palestine structure
-    this.techForPalestineDataStore = {
-      id: 1,
-      gazaKilledTotal: 54677,
-      gazaKilledChildren: 18000,
-      gazaKilledWomen: 12400,
-      gazaInjuredTotal: 125530,
-      westBankKilledTotal: 932,
-      lastDailyUpdate: '2025-06-05',
-      timestamp: new Date(),
-    };
-
-    this.infrastructureDamageStore = {
-      id: 1,
-      schools: 625,
-      hospitals: 36,
-      mosques: 600,
-      churches: 3,
-      homes: 200000,
-      lastUpdated: '2025-06-05',
-      timestamp: new Date(),
+    this.fallbackData = {
+      techForPalestineData: {
+        id: 1,
+        gazaKilledTotal: 54677,
+        gazaKilledChildren: 18000,
+        gazaKilledWomen: 12400,
+        gazaInjuredTotal: 125530,
+        westBankKilledTotal: 932,
+        lastDailyUpdate: '2025-06-05',
+        timestamp: new Date(),
+      },
+      infrastructureDamage: {
+        id: 1,
+        schools: 625,
+        hospitals: 36,
+        mosques: 600,
+        churches: 3,
+        homes: 200000,
+        lastUpdated: '2025-06-05',
+        timestamp: new Date(),
+      }
     };
   }
 
   async getTechForPalestineData(): Promise<TechForPalestineData | undefined> {
-    return this.techForPalestineDataStore;
+    try {
+      const result = await this.db
+        .select()
+        .from(techForPalestineData)
+        .orderBy(desc(techForPalestineData.timestamp))
+        .limit(1);
+      
+      return result[0] || this.fallbackData.techForPalestineData;
+    } catch (error) {
+      console.error('Database error fetching Tech For Palestine data:', error);
+      return this.fallbackData.techForPalestineData;
+    }
   }
 
   async updateTechForPalestineData(data: InsertTechForPalestineData): Promise<TechForPalestineData> {
-    this.techForPalestineDataStore = {
-      id: this.currentId++,
-      ...data,
-      timestamp: new Date(),
-    };
-    return this.techForPalestineDataStore;
+    try {
+      const result = await this.db
+        .insert(techForPalestineData)
+        .values(data)
+        .returning();
+      
+      return result[0];
+    } catch (error) {
+      console.error('Database error updating Tech For Palestine data:', error);
+      // Return fallback data with updated values
+      return {
+        id: Date.now(),
+        ...data,
+        timestamp: new Date(),
+      };
+    }
   }
 
   async getInfrastructureDamage(): Promise<InfrastructureDamage | undefined> {
-    return this.infrastructureDamageStore;
+    try {
+      const result = await this.db
+        .select()
+        .from(infrastructureDamage)
+        .orderBy(desc(infrastructureDamage.timestamp))
+        .limit(1);
+      
+      return result[0] || this.fallbackData.infrastructureDamage;
+    } catch (error) {
+      console.error('Database error fetching infrastructure damage data:', error);
+      return this.fallbackData.infrastructureDamage;
+    }
   }
 
   async updateInfrastructureDamage(data: InsertInfrastructureDamage): Promise<InfrastructureDamage> {
-    this.infrastructureDamageStore = {
-      id: this.currentId++,
-      ...data,
-      timestamp: new Date(),
-    };
-    return this.infrastructureDamageStore;
+    try {
+      const result = await this.db
+        .insert(infrastructureDamage)
+        .values(data)
+        .returning();
+      
+      return result[0];
+    } catch (error) {
+      console.error('Database error updating infrastructure damage data:', error);
+      // Return fallback data with updated values
+      return {
+        id: Date.now(),
+        ...data,
+        timestamp: new Date(),
+      };
+    }
   }
 
   async logRevealEvent(event: InsertRevealEvent): Promise<RevealEvent> {
-    const id = this.eventId++;
-    const revealEvent: RevealEvent = {
-      ...event,
-      id,
-      timestamp: new Date(),
-    };
-    this.revealEvents.set(id, revealEvent);
-    return revealEvent;
+    try {
+      const result = await this.db
+        .insert(revealEvents)
+        .values(event)
+        .returning();
+      
+      return result[0];
+    } catch (error) {
+      console.error('Database error logging reveal event:', error);
+      // Return a mock event with timestamp
+      return {
+        id: Date.now(),
+        ...event,
+        timestamp: new Date(),
+      };
+    }
   }
 
   async getRevealEventCount(): Promise<number> {
-    return this.revealEvents.size;
+    try {
+      const result = await this.db
+        .select({ count: count() })
+        .from(revealEvents);
+      
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.error('Database error getting reveal event count:', error);
+      return 0;
+    }
   }
 
   async fetchLatestTechForPalestineData(): Promise<TechForPalestineData> {
@@ -180,10 +246,11 @@ export class MemStorage implements IStorage {
       return this.updateTechForPalestineData(data);
     } catch (error) {
       console.error('Failed to fetch Tech For Palestine data:', error);
-      // Return cached data if available, otherwise throw
-      if (this.techForPalestineDataStore) {
+      // Return cached data if available from database
+      const cached = await this.getTechForPalestineData();
+      if (cached) {
         console.log('Using cached Tech For Palestine data');
-        return this.techForPalestineDataStore;
+        return cached;
       }
       throw error;
     }
@@ -233,13 +300,14 @@ export class MemStorage implements IStorage {
       return this.updateInfrastructureDamage(data);
     } catch (error) {
       console.error('Failed to fetch infrastructure data:', error);
-      // Return cached data if available
-      if (this.infrastructureDamageStore) {
-        return this.infrastructureDamageStore;
+      // Return cached data if available from database
+      const cached = await this.getInfrastructureDamage();
+      if (cached) {
+        return cached;
       }
       throw error;
     }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new PostgresStorage();

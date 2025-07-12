@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { getSatiricalMessage, getStageButtonText, getStageEffects } from './lib/enhanced-satirical-messages';
 import { getRandomRealityFact } from './lib/satirical-messages';
 import LanguageSelector from './components/LanguageSelector';
+import ErrorBoundary from './components/ErrorBoundary';
 import { initGA, trackMainCTA, trackDenialClick, trackContentWarning, trackRevelation, trackTooltipInteraction, trackShareButton } from './lib/analytics';
 
 interface TechForPalestineData {
@@ -788,8 +789,10 @@ function GenocideGauge() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <GenocideGauge />
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <GenocideGauge />
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

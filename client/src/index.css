@@ -35,6 +35,58 @@ body {
   transition: background-color 0.3s ease;
 }
 
+/* Error Boundary Styles */
+.error-boundary-fallback {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.error-container {
+  text-align: center;
+  padding: 2rem;
+  max-width: 600px;
+}
+
+.error-container h2 {
+  color: var(--blood-red);
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.retry-button {
+  background: var(--blood-red);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+.retry-button:hover {
+  background: var(--blood-red-light);
+}
+
+.error-details {
+  margin-top: 1rem;
+  text-align: left;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.error-details pre {
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
 /* Main layout */
 .genocide-gauge {
   min-height: 100vh;

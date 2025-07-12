@@ -124,10 +124,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Sanitize and validate input data
       const sanitizedBody = {
         sessionId: typeof req.body.sessionId === 'string' ? req.body.sessionId.slice(0, 36) : '',
-        completionPercentage: typeof req.body.completionPercentage === 'number' ? Math.max(0, Math.min(100, req.body.completionPercentage)) : 0,
-        timeToComplete: typeof req.body.timeToComplete === 'number' ? Math.max(0, req.body.timeToComplete) : 0,
-        userAgent: (req.get('User-Agent') || '').slice(0, 200),
-        timestamp: new Date().toISOString()
+        virtualCount: typeof req.body.virtualCount === 'number' ? Math.max(0, req.body.virtualCount) : 0,
+        gazaRealCount: typeof req.body.gazaRealCount === 'number' ? Math.max(0, req.body.gazaRealCount) : 0,
+        westBankRealCount: typeof req.body.westBankRealCount === 'number' ? Math.max(0, req.body.westBankRealCount) : 0,
       };
 
       const validatedData = insertRevealEventSchema.parse(sanitizedBody);
