@@ -4,14 +4,35 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
-// Security headers
+// Security headers and caching optimization
 app.use((req, res, next) => {
+  // Security headers
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://replit.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://data.techforpalestine.org https://generativelanguage.googleapis.com https://www.google-analytics.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';");
+  
+  // SEO and Performance Cache Headers
+  const path = req.path;
+  const isStaticAsset = path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$/);
+  const isAPI = path.startsWith('/api');
+  
+  if (isStaticAsset) {
+    // Static assets: Cache for 1 year
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('ETag', `"${Date.now()}"`);
+  } else if (isAPI) {
+    // API responses: Short cache with revalidation
+    res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    res.setHeader('ETag', `"api-${Date.now()}"`);
+  } else {
+    // HTML pages: Short cache for SEO freshness
+    res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+    res.setHeader('Last-Modified', new Date().toUTCString());
+  }
+  
   next();
 });
 

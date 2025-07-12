@@ -126,3 +126,40 @@ export const trackTooltipInteraction = (action: 'shown' | 'clicked') => {
     event_label: action
   });
 };
+
+// Enhanced session tracking for SEO/UX analysis
+export const trackSessionMetrics = (metrics: {
+  sessionDuration: number;
+  scrollDepth: number;
+  deviceType: string;
+  userAgent: string;
+}) => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  
+  window.gtag('event', 'session_analysis', {
+    session_duration_seconds: metrics.sessionDuration,
+    scroll_depth_percent: metrics.scrollDepth,
+    device_category: metrics.deviceType,
+    user_agent_family: metrics.userAgent,
+    page_performance: performance.now() < 3000 ? 'fast' : performance.now() < 5000 ? 'medium' : 'slow'
+  });
+};
+
+// Key Event (Conversion) tracking for GA4 2025 standards
+export const markAsKeyEvent = (eventName: string, value?: number) => {
+  if (typeof window === 'undefined' || !window.gtag) return;
+  
+  window.gtag('event', eventName, {
+    event_category: 'key_event',
+    value: value || 1,
+    currency: 'USD', // For GA4 conversion value tracking
+    send_to: import.meta.env.VITE_GA_MEASUREMENT_ID
+  });
+  
+  // Also send as a conversion event for backwards compatibility
+  window.gtag('event', 'conversion', {
+    send_to: import.meta.env.VITE_GA_MEASUREMENT_ID,
+    value: value || 1,
+    currency: 'USD'
+  });
+};
