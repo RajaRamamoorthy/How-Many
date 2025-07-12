@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Sitemap location
+# Sitemap location (absolute URLs required)
 Sitemap: https://howmanymore.xyz/sitemap.xml
 
 # Crawl-delay for bots (prevent excessive requests)

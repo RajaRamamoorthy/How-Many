@@ -19,7 +19,18 @@ app.use((req, res, next) => {
   const isStaticAsset = path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$/);
   const isAPI = path.startsWith('/api');
   
-  if (isStaticAsset) {
+  // Handle sitemap.xml first (before other conditions)
+  if (path === '/sitemap.xml') {
+    // Sitemap: Special handling for Google Search Console
+    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate'); // 24 hours
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Last-Modified', new Date().toUTCString());
+    res.setHeader('X-Robots-Tag', 'noindex'); // Sitemap shouldn't be indexed itself
+  } else if (path === '/robots.txt') {
+    // Robots.txt: Long cache for crawlers  
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  } else if (isStaticAsset) {
     // Static assets: Cache for 1 year
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('ETag', `"${Date.now()}"`);
