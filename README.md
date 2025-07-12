@@ -53,6 +53,7 @@ This application exposes denial mechanisms surrounding genocide through interact
 - **CSRF Protection**: Express security headers
 - **Content Filtering**: AI-generated content moderation
 - **Rate Limiting**: Protection against abuse
+- **Search Engine Optimization**: Google Search Console optimized with proper sitemap and indexing
 
 ## 🚀 Quick Start
 
@@ -92,19 +93,23 @@ npm start
 
 ## 📈 Analytics & Monitoring
 
-- **Google Analytics 4**: User engagement tracking
-- **Custom Events**: Denial progression, completion rates
-- **Performance Metrics**: API response times, error rates
+- **Google Analytics 4**: User engagement tracking with 2025 key events standards
+- **Custom Events**: Denial progression, completion rates, session metrics
+- **Performance Metrics**: API response times, error rates, page load analysis
 - **Health Checks**: `/api/health` endpoint for monitoring
+- **SEO Tracking**: Enhanced sitemap with mobile and image optimization
+- **Search Console**: Optimized indexing with proper XML headers and structured data
 
 ## 🌍 API Endpoints
 
-- `GET /api/now.json` - Live casualty data
+- `GET /api/now.json` - Live casualty data with caching
 - `GET /api/infrastructure` - Infrastructure damage statistics
 - `GET /api/stats` - Anonymized reveal statistics
 - `GET /api/quip` - AI-generated satirical messages
 - `POST /api/reveal-event` - Log user completion events
 - `GET /api/health` - Service health status
+- `GET /sitemap.xml` - SEO optimized sitemap with mobile and image signals
+- `GET /robots.txt` - Search engine crawling guidelines
 
 ## 🎨 Design Philosophy
 
