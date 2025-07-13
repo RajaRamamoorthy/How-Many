@@ -284,6 +284,49 @@ Write 10 diverse factual one-line statements (≤90 chars each) about civilian i
     }
   });
 
+  // Sitemap handlers for Google Search Console
+  app.get("/sitemap.xml", (req, res) => {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+    res.setHeader('Last-Modified', new Date().toUTCString());
+    
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0">
+  <url>
+    <loc>https://howmanymore.xyz/</loc>
+    <lastmod>2025-07-13T19:28:00+00:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <mobile:mobile/>
+    <image:image>
+      <image:loc>https://howmanymore.xyz/og-image.png</image:loc>
+      <image:caption>How Many More Gaza Genocide Classification Interface</image:caption>
+      <image:title>Gaza Genocide Counter - Interactive Classification Tool</image:title>
+    </image:image>
+  </url>
+</urlset>`;
+    
+    res.send(sitemap);
+  });
+
+  app.get("/sitemapindex.xml", (req, res) => {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+    res.setHeader('Last-Modified', new Date().toUTCString());
+    
+    const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://howmanymore.xyz/sitemap.xml</loc>
+    <lastmod>2025-07-13T19:25:00+00:00</lastmod>
+  </sitemap>
+</sitemapindex>`;
+    
+    res.send(sitemapIndex);
+  });
+
   // Health check endpoint
 
   app.get("/api/health", (req, res) => {

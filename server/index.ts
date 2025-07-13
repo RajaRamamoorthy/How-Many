@@ -19,8 +19,8 @@ app.use((req, res, next) => {
   const isStaticAsset = path.match(/\.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$/);
   const isAPI = path.startsWith('/api');
   
-  // Handle sitemap.xml first (before other conditions)
-  if (path === '/sitemap.xml') {
+  // Handle sitemap files first (before other conditions)
+  if (path === '/sitemap.xml' || path === '/sitemapindex.xml') {
     // Sitemap: Special handling for Google Search Console
     res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate'); // 24 hours
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');

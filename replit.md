@@ -109,6 +109,14 @@
 
 ## Changelog
 
+- July 13, 2025: **Google Search Console Sitemap Fix**
+  - ✅ Fixed sitemap.xml serving with proper Content-Type headers (`application/xml; charset=utf-8`)
+  - ✅ Implemented dynamic sitemap route handlers to override static file serving
+  - ✅ Updated robots.txt with correct absolute sitemap URL reference
+  - ✅ Removed static XML files to prevent route conflicts
+  - ✅ Enhanced sitemap with mobile optimization and image metadata for better indexing
+  - ✅ Verified sitemap accessibility and proper XML structure validation
+
 - July 12, 2025: **Critical Bug Fixes and Security Audit**
   - ✅ Fixed database implementation: Migrated from MemStorage to PostgreSQL
   - ✅ Resolved schema mismatch: Fixed reveal_events API to match database schema  
