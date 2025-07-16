@@ -296,9 +296,7 @@ Write 10 diverse factual one-line statements (≤90 chars each) about civilian i
         xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0">
   <url>
     <loc>https://howmanymore.xyz/</loc>
-    <lastmod>2025-07-13T19:28:00+00:00</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <lastmod>${new Date().toISOString()}</lastmod>
     <mobile:mobile/>
     <image:image>
       <image:loc>https://howmanymore.xyz/og-image.png</image:loc>
