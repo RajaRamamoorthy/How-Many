@@ -45,30 +45,6 @@ const satiricalMessages = [
   "System failure detected. Moral parameters exceeded. Classification override initiated..."
 ];
 
-// Reality ticker facts about Gaza crisis
-const realityFacts = [
-  "35+ hospitals damaged or destroyed",
-  "Healthcare system in complete collapse", 
-  "60+ schools bombed, education system destroyed",
-  "2.3 million people displaced from homes",
-  "Water treatment facilities systematically targeted",
-  "Medical personnel killed while treating patients",
-  "Refugee camps bombed multiple times",
-  "Children comprise 40% of all casualties",
-  "Telecommunications infrastructure deliberately severed",
-  "Ambulances targeted while evacuating wounded",
-  "Journalists killed at rate of 1 per day",
-  "Food distribution centers repeatedly bombed",
-  "UN shelters attacked despite protected status",
-  "Power grid destroyed, leaving territory in darkness",
-  "Surgical procedures performed without anesthesia",
-  "Maternity wards bombed during active births",
-  "Newborns dying in incubators without power",
-  "Mass graves discovered in hospital courtyards",
-  "Doctors forced to operate by phone flashlight",
-  "Children found buried alive in rubble days later"
-];
-
 export function getSatiricalMessage(currentCount: number, maxClicks: number = 20): string {
   const progression = currentCount / maxClicks;
   
@@ -92,24 +68,4 @@ export function getSatiricalMessage(currentCount: number, maxClicks: number = 20
     const startMessages = satiricalMessages.slice(0, 10);
     return startMessages[Math.floor(Math.random() * startMessages.length)];
   }
-}
-
-export function getRandomRealityFact(): string {
-  return realityFacts[Math.floor(Math.random() * realityFacts.length)];
-}
-
-export function getInfrastructureFact(infrastructureData?: any): string {
-  if (!infrastructureData) {
-    return getRandomRealityFact();
-  }
-  
-  const facts = [
-    `${infrastructureData.schools.toLocaleString()} schools destroyed`,
-    `${infrastructureData.hospitals.toLocaleString()} hospitals damaged or destroyed`,
-    `${infrastructureData.mosques.toLocaleString()} mosques targeted`,
-    `${infrastructureData.churches.toLocaleString()} churches damaged`,
-    `${infrastructureData.homes.toLocaleString()} homes reduced to rubble`,
-  ];
-  
-  return facts[Math.floor(Math.random() * facts.length)];
 }

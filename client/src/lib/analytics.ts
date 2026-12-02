@@ -104,7 +104,7 @@ export const trackRevelation = (action: 'view' | 'close') => {
 };
 
 // Share button tracking in genocide reveal screen
-export const trackShareButton = (shareMethod: 'clipboard' | 'url', casualtyCount: number) => {
+export const trackShareButton = (shareMethod: 'native' | 'clipboard' | 'url', casualtyCount: number) => {
   if (typeof window === 'undefined' || !window.gtag) return;
   
   window.gtag('event', 'share_genocide_classification', {

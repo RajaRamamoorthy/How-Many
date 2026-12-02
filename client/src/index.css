@@ -1,6 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+/* Fonts load once, from the <link> in index.html */
 
 :root {
+  /* Serif for the voice of record: reality figures, the reveal headline, the law */
+  --serif: 'Source Serif 4', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+
   /* Monochrome theme */
   --bg-primary: #111111;
   --bg-secondary: #1a1a1a;
@@ -14,6 +17,8 @@
   --blood-red: #B00020;
   --blood-red-light: #DC2626;
   --blood-red-dark: #7F1D1D;
+  /* Lighter red for text on dark backgrounds (4.6:1 on #1a1a1a); keep --blood-red for fills/borders */
+  --blood-red-text: #EF4444;
   
   /* Interactive states */
   --button-hover: #2d2d2d;
@@ -32,7 +37,15 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   font-feature-settings: "tnum" 1; /* Tabular numbers */
-  transition: background-color 0.3s ease;
+  transition: background-color 0.6s ease;
+}
+
+/* Surfaces that follow the darkening level */
+.header,
+.panel,
+.main-panels,
+.genocide-gauge footer {
+  transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
 }
 
 /* Error Boundary Styles */
@@ -52,7 +65,7 @@ body {
 }
 
 .error-container h2 {
-  color: var(--blood-red);
+  color: var(--blood-red-text);
   margin-bottom: 1rem;
   font-size: 1.5rem;
 }
@@ -169,15 +182,43 @@ body {
 /* Denial Console */
 .denial-counter {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
 }
 
 .counter-label {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--text-muted);
-  margin-bottom: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+/* Hero: lives reclassified, from live data */
+.big-number {
+  font-size: clamp(3rem, 14vw, 6rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  transition: color 0.6s ease;
+}
+
+.ledger-track {
+  width: 100%;
+  max-width: 400px;
+  height: 3px;
+  margin: 1rem auto 0.75rem;
+  background: var(--border);
+}
+
+.ledger-fill {
+  height: 100%;
+  max-width: 100%;
+  background: var(--blood-red);
+  transition: width 0.3s ease;
+}
+
+.progress-detail {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
 }
 
 .counter-value {
@@ -211,7 +252,7 @@ body {
 }
 
 .denial-button:hover:not(:disabled) {
-  background: var(--button-hover);
+  background-color: var(--button-hover);
   border-color: var(--text-muted);
   transform: translateY(-2px);
 }
@@ -225,6 +266,22 @@ body {
   cursor: not-allowed;
   background: var(--bg-tertiary);
   border-color: var(--border);
+}
+
+/* Stage 2 onward: a faint red glow, as if the button were warming */
+.denial-button.glow-effect {
+  border-color: var(--blood-red-dark);
+  box-shadow: 0 0 18px rgba(176, 0, 32, 0.22);
+}
+
+/* Stage 4 onward: hairline fractures across the face of the button */
+.denial-button.crack-effect {
+  border-color: var(--blood-red);
+  box-shadow: 0 0 28px rgba(176, 0, 32, 0.35);
+  background-image:
+    linear-gradient(112deg, transparent 61.6%, rgba(239, 68, 68, 0.45) 61.8%, transparent 62.1%),
+    linear-gradient(64deg, transparent 22.6%, rgba(239, 68, 68, 0.3) 22.8%, transparent 23.1%),
+    linear-gradient(158deg, transparent 80%, rgba(239, 68, 68, 0.3) 80.2%, transparent 80.5%);
 }
 
 .denial-button.shattered {
@@ -252,38 +309,70 @@ body {
 }
 
 /* Reality Feed */
+/* Reality figures are set in the serif: the record, against the ledger's sans */
 .casualty-stats {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+.stat-lead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0 1.75rem;
+}
+
+.stat-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .stat-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  padding: 1.25rem 0.5rem;
+}
+
+.stat-item + .stat-item {
+  border-left: 1px solid var(--border);
 }
 
 .stat-label {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 .stat-value {
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--blood-red-light);
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+  color: var(--text-primary);
 }
 
 .stat-value.children {
-  color: var(--blood-red);
-  font-weight: 900;
+  font-size: clamp(3.25rem, 12vw, 5rem);
+  color: var(--blood-red-text);
+  line-height: 1;
+}
+
+.stat-lead .stat-label {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-top: 0.5rem;
+}
+
+.stat-footnote {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 0.75rem;
 }
 
 .reality-ticker {
@@ -340,94 +429,138 @@ body {
 }
 
 /* Genocide reveal overlay */
+/* Genocide reveal: a document of record, not a win screen. One calm fade, then stillness. */
 .genocide-reveal {
   position: fixed;
   inset: 0;
-  background: var(--blood-red-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #2a0808;
   z-index: 2000;
-  animation: reveal-flash 0.5s ease;
-  overflow: hidden;
-  padding: 1rem;
+  animation: fade-in 0.9s ease;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .reveal-content {
-  text-align: center;
   width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  max-width: 1200px;
-  overflow: hidden;
-  padding: 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 8vh, 5rem) 1.25rem 3rem;
+  text-align: left;
 }
 
 .reveal-title {
-  font-size: clamp(2rem, 6vw, 4rem);
-  font-weight: 900;
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 9vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
   color: white;
-  margin-bottom: 1rem;
-  text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-  animation: pulse-glow 2s infinite;
-  flex-shrink: 0;
+  margin-bottom: 1.5rem;
 }
 
 .reveal-text {
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 1rem;
-  line-height: 1.4;
-  flex-shrink: 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 1.5rem;
+  line-height: 1.55;
+}
+
+.reveal-lede {
+  font-size: clamp(1.125rem, 2.6vw, 1.3125rem);
+  line-height: 1.5;
+  color: white;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  margin-bottom: 1.75rem;
 }
 
 .reveal-article {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 1rem;
-  margin: 1rem 0;
-  border-left: 4px solid white;
-  flex-shrink: 1;
-  min-height: 0;
-  width: 100%;
-  max-width: 800px;
+  margin: 0 0 2rem;
 }
 
 .reveal-article h3 {
-  font-size: clamp(0.9rem, 2vw, 1.1rem);
-  margin-bottom: 0.5rem;
-  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .reveal-article blockquote {
-  font-style: italic;
-  font-size: clamp(0.85rem, 2vw, 1rem);
-  line-height: 1.4;
+  font-family: var(--serif);
+  font-size: clamp(1.0625rem, 2.2vw, 1.1875rem);
+  line-height: 1.7;
   color: rgba(255, 255, 255, 0.95);
   margin: 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--blood-red-text);
+}
+
+.reveal-article blockquote strong {
+  font-weight: 600;
+}
+
+.reveal-sources {
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.reveal-sources ul {
+  list-style: none;
+  margin-top: 0.5rem;
+}
+
+.reveal-sources li + li {
+  margin-top: 0.5rem;
+}
+
+.reveal-figures {
+  font-size: 1.0625rem;
+  color: white;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  margin-bottom: 0.75rem;
+}
+
+.reveal-closing {
+  font-size: 1.0625rem;
+  margin-bottom: 2.25rem;
+}
+
+.reveal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .reveal-button {
   background: white;
   color: var(--blood-red-dark);
-  border: none;
-  padding: 0.75rem 1.5rem;
-  font-size: clamp(1rem, 2.5vw, 1.1rem);
-  font-weight: 700;
+  border: 1px solid white;
+  padding: 0.75rem 1.25rem;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-top: 1rem;
-  flex-shrink: 0;
-  border-radius: 4px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  border-radius: 2px;
 }
 
 .reveal-button:hover {
-  background: rgba(255, 255, 255, 0.9);
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.reveal-button.secondary {
+  background: transparent;
+  color: white;
+}
+
+.reveal-button.secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.reveal-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 
 /* Snackbar for satirical messages */
@@ -475,7 +608,7 @@ body {
 .modal-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--blood-red-light);
+  color: var(--blood-red-text);
   margin-bottom: 1rem;
 }
 
@@ -487,6 +620,32 @@ body {
 .modal-content p {
   margin-bottom: 1rem;
   color: var(--text-secondary);
+}
+
+.modal-content li {
+  color: var(--text-secondary);
+}
+
+/* Sincere: plain, with the help lines in their own quiet box */
+.modal-help {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+}
+
+.modal-content .modal-help {
+  margin-bottom: 0;
+}
+
+/* Satire: the in-character briefing, set apart in a dashed frame like a stamped memo */
+.modal-briefing {
+  margin-top: 1.5rem;
+  padding: 1rem 1rem 0.25rem;
+  border: 1px dashed var(--blood-red-text);
+}
+
+.modal-briefing p {
+  color: var(--text-primary);
 }
 
 .modal-actions {
@@ -504,8 +663,7 @@ body {
   color: var(--text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: inherit;
 }
 
 .button:hover {
@@ -524,16 +682,62 @@ body {
   border-color: var(--blood-red-light);
 }
 
-/* Progressive darkening based on virtual counter */
-.darkening-1 { background: #0f0f0f; }
-.darkening-2 { background: #0d0d0d; }
-.darkening-3 { background: #0b0b0b; }
-.darkening-4 { background: #090909; }
-.darkening-5 { background: #070707; }
-.darkening-6 { background: #050505; }
-.darkening-7 { background: #030303; }
-.darkening-8 { background: #010101; }
-.darkening-9 { background: #000000; }
+/* Progressive darkening: getStageEffects emits levels 1, 3, 6, 8, 9 as body classes.
+   Each level re-points the surface tokens, so panels, borders, muted text and red fills
+   all sink together toward a blood-tinted black. Muted text stays at or above 4.5:1. */
+body.darkening-1,
+body.darkening-2 {
+  --bg-primary: #0f0d0d;
+  --bg-secondary: #181515;
+  --bg-tertiary: #282222;
+  --border: #3a2c2d;
+  --text-muted: #8a8484;
+  --button-hover: #322a2a;
+}
+
+body.darkening-3,
+body.darkening-4,
+body.darkening-5 {
+  --bg-primary: #0c0909;
+  --bg-secondary: #150f10;
+  --bg-tertiary: #251a1b;
+  --border: #452325;
+  --text-muted: #8a8282;
+  --text-secondary: #c9c4c4;
+  --blood-red: #BE0E28;
+  --button-hover: #2f2021;
+}
+
+body.darkening-6,
+body.darkening-7 {
+  --bg-primary: #080405;
+  --bg-secondary: #10090a;
+  --bg-tertiary: #1f1112;
+  --border: #561c21;
+  --text-muted: #887d7d;
+  --text-secondary: #c4bcbc;
+  --blood-red: #CC1530;
+  --button-hover: #2a1617;
+}
+
+body.darkening-8,
+body.darkening-9 {
+  --bg-primary: #040102;
+  --bg-secondary: #0c0506;
+  --bg-tertiary: #1a0a0c;
+  --border: #6b1a22;
+  --text-muted: #857777;
+  --text-secondary: #bfb5b5;
+  --blood-red: #D91E36;
+  --button-hover: #241012;
+}
+
+body.darkening-9 {
+  --bg-primary: #000000;
+  --bg-secondary: #090304;
+  --text-muted: #837575;
+  --text-secondary: #bdb2b2;
+}
 
 /* Animations */
 @keyframes shake {
@@ -569,15 +773,10 @@ body {
   to { opacity: 1; }
 }
 
-@keyframes reveal-flash {
-  0% { background: white; }
-  10% { background: var(--blood-red); }
-  100% { background: var(--blood-red-dark); }
-}
-
-@keyframes pulse-glow {
-  0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
-  50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8); }
+/* Mobile snackbar entrance */
+@keyframes slideInRight {
+  from { transform: translateX(12px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }
 
 .shake {
@@ -784,43 +983,8 @@ body {
     margin-bottom: 1.5rem;
   }
   
-  .stat-item {
-    padding: 0.75rem;
-    background: var(--bg-tertiary);
-    border-radius: 4px;
-  }
-  
-  .stat-label {
-    font-size: 0.7rem;
-    margin-bottom: 0.4rem;
-  }
-  
   .stat-value {
-    font-size: 1.3rem;
-  }
-  
-  .reveal-content {
-    padding: 1rem;
-  }
-  
-  .reveal-text {
-    font-size: 1rem;
-  }
-  
-  .reveal-article {
-    padding: 1rem;
-    margin: 1rem 0;
-  }
-  
-  .reveal-article h3 {
-    font-size: 1rem;
-  }
-  
-  .reveal-button {
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-    width: 100%;
-    max-width: 300px;
+    font-size: 1.75rem;
   }
   
   .snackbar {
@@ -946,59 +1110,16 @@ body {
   }
   
   .stat-item {
-    padding: 0.5rem;
+    padding: 1rem 0.25rem;
   }
-  
-  .stat-label {
-    font-size: 0.65rem;
-  }
-  
+
   .stat-value {
-    font-size: 1.1rem;
+    font-size: 1.5rem;
   }
-  
-  /* Genocide reveal mobile optimization */
-  .genocide-reveal {
-    padding: 0.5rem;
-  }
-  
-  .reveal-content {
-    padding: 0.5rem;
-    height: 100vh;
-    justify-content: space-evenly;
-  }
-  
-  .reveal-title {
-    font-size: 2rem !important;
-    margin-bottom: 0.5rem !important;
-  }
-  
-  .reveal-text {
-    font-size: 0.85rem !important;
-    margin-bottom: 0.5rem !important;
-    line-height: 1.3 !important;
-  }
-  
-  .reveal-article {
-    padding: 0.75rem !important;
-    margin: 0.5rem 0 !important;
-    flex-shrink: 2 !important;
-  }
-  
-  .reveal-article h3 {
-    font-size: 0.8rem !important;
-    margin-bottom: 0.25rem !important;
-  }
-  
-  .reveal-article blockquote {
-    font-size: 0.75rem !important;
-    line-height: 1.3 !important;
-  }
-  
+
+  /* Genocide reveal: stack the two actions full width */
   .reveal-button {
-    padding: 0.6rem 1rem !important;
-    font-size: 0.8rem !important;
-    margin-top: 0.5rem !important;
+    width: 100%;
   }
   
   /* Snackbar mobile optimization */
@@ -1075,11 +1196,11 @@ body {
   }
   
   .stat-value {
-    font-size: 1rem;
+    font-size: 1.375rem;
   }
-  
+
   .reveal-title {
-    font-size: 2rem;
+    font-size: 2.25rem;
   }
 }
 
@@ -1098,7 +1219,8 @@ body {
   white-space: nowrap;
   z-index: 1000;
   pointer-events: none;
-  animation: pulse-tooltip 2s infinite, fadeOut 0.5s ease 4.5s forwards;
+  /* One animation: fade in, hold, fade out after about five seconds. It is also removed on first click. */
+  animation: tooltip-life 5.5s ease forwards;
   box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
@@ -1113,7 +1235,15 @@ body {
   border-color: var(--blood-red) transparent transparent transparent;
 }
 
-@keyframes pulse-tooltip {
-  0%, 100% { opacity: 0.9; transform: translateX(-50%) scale(1); }
-  50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+@keyframes tooltip-life {
+  0% { opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Reduced motion: no fade, the tooltip simply stays until the first click */
+@media (prefers-reduced-motion: reduce) {
+  .first-time-tooltip {
+    animation: none;
+  }
 }
